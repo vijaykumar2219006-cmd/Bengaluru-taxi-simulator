@@ -189,17 +189,29 @@ paved slabs (14 cm kerb) on both sides of every road:
 
 ---
 
-## Publish to GitHub
+## GitHub
 
-The repository is already initialised. Create an empty repo on GitHub (no
-README, no .gitignore), then:
+The project is published at
+<https://github.com/vijaykumar2219006-cmd/Bengaluru-taxi-simulator> on the
+`main` branch. Day-to-day:
 
 ```sh
-git remote add origin https://github.com/<username>/<repo>.git
-git push -u origin master
+git add .
+git commit -m "describe the change"
+git push
 ```
 
-Or use **Source Control → Publish Branch** in VS Code.
+To set it up on another machine:
+
+```sh
+git clone https://github.com/vijaykumar2219006-cmd/Bengaluru-taxi-simulator.git
+cd Bengaluru-taxi-simulator
+npm install
+npm run dev
+```
+
+`node_modules/` and `dist/` are git-ignored; only source and assets (~6 MB) are
+tracked.
 
 ---
 
