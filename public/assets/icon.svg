@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Bengaluru Taxi Simulator">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3b2a66"/>
+      <stop offset="1" stop-color="#0d0c12"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#bg)"/>
+  <rect x="96" y="214" width="320" height="110" rx="30" fill="#f6f6f1"/>
+  <path d="M150 214 188 150h136l38 64z" fill="#f6f6f1"/>
+  <rect x="196" y="164" width="56" height="42" rx="8" fill="#8b5cf6"/>
+  <rect x="262" y="164" width="56" height="42" rx="8" fill="#8b5cf6"/>
+  <rect x="206" y="176" width="120" height="34" rx="14" fill="#0d0c12" opacity="0"/>
+  <rect x="186" y="104" width="140" height="40" rx="12" fill="#f5c518"/>
+  <rect x="214" y="114" width="84" height="20" rx="6" fill="#0d0c12"/>
+  <circle cx="168" cy="330" r="42" fill="#14141a"/>
+  <circle cx="168" cy="330" r="20" fill="#cfcfd6"/>
+  <circle cx="344" cy="330" r="42" fill="#14141a"/>
+  <circle cx="344" cy="330" r="20" fill="#cfcfd6"/>
+  <rect x="96" y="268" width="320" height="18" fill="#f5c518"/>
+  <rect x="250" y="286" width="12" height="30" rx="6" fill="#0d0c12" opacity=".55"/>
+</svg>

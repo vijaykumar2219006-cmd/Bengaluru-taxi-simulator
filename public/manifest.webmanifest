@@ -1,0 +1,14 @@
+{
+  "name": "Bengaluru Taxi Simulator",
+  "short_name": "BLR Taxi",
+  "description": "Open-world taxi driving game set in Bengaluru. Works offline.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0d0c12",
+  "theme_color": "#0d0c12",
+  "icons": [
+    { "src": "/assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/assets/icon-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

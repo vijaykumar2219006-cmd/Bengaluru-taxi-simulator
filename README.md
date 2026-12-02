@@ -18,8 +18,10 @@ npm run preview
 ```
 index.html          markup + HUD
 public/assets/      PBR textures + HDR environment (CC0, Poly Haven)
+public/sw.js        offline service worker (production only)
+public/manifest.webmanifest + assets/icon*.svg
 src/
-  main.js           entry point
+  main.js           entry point + service-worker registration
   style.css         all UI styling
   engine.js         renderer, post-processing, quality tiers, mobile detection
   assets.js         PBR texture / HDR loaders (KTX2-ready pipeline)
@@ -104,6 +106,19 @@ src/
   block the speed gauges; auto-quality starts at Medium on phones and steps down
   when frame rate drops
 
+## Install & offline
+
+- `npm run build` also emits a web app manifest, SVG icons and a service worker
+- The service worker is registered in production builds only (`vite preview` or a
+  static host); `npm run dev` is untouched
+- First visit caches the app shell, JS/CSS, textures and HDR; after that the game
+  launches with the server stopped or the device offline
+- On Android/Chrome and desktop Chrome/Edge the browser offers "Install app";
+  iOS can use Share → Add to Home Screen
+- Navigation is network-first (so a redeploy is picked up); hashed assets are
+  cache-first. Bump `CACHE = 'bts-vN'` in `public/sw.js` when shipping a build
+  that must invalidate old assets
+
 ## Building finish
 
 - Buildings now carry procedural detail: AC units on facades, rooftop water tanks
@@ -152,4 +167,5 @@ All assets are CC0 from [Poly Haven](https://polyhaven.com):
 4. **Lighting** — cascaded shadow maps, contact shadows, light pollution at night.
 5. **Physics** — Rapier + raycast suspension, tyre slip curves, weight transfer.
 6. **Audio** — 3D positional engine / horn / city ambience.
-7. **PWA** — service worker + manifest for true offline play and installability.
+7. **Accessibility & input** — key remapping, gamepad support, colourblind-safe HUD.
+   (PWA install/offline is now done.)
