@@ -1,171 +1,233 @@
-# Bengaluru Taxi Simulator — v2 (rebuild)
+# Bengaluru Taxi Simulator
 
-A browser-based open-world taxi driving game set in Bengaluru. Rebuilt from the
-original single HTML file into a modern Vite + Three.js project so we can push
-visual quality, physics and content without hitting a ceiling.
+A browser-based open-world taxi driving game set in Bengaluru. Built with
+**Vite + Three.js**, it runs on phones, laptops and desktops, needs no accounts
+and plays offline after the first load.
 
-## Run
+- **Free Drive** — explore the district at your own pace
+- **Taxi Career** — accept bookings, pick up passengers, drive them to their
+  destination and get paid, rated and tipped
+- **Garage** — upgrades, paint and horns
+- **Profile** — driver name, tier, rating, wallet, odometer and trip history
+
+Everything is generated at runtime from code and CC0 assets — no external CDN,
+no API keys, no build-time asset pipeline.
+
+---
+
+## Requirements
+
+- **Node.js 20.19+** (or 22.12+) and npm
+- A modern browser with WebGL2
+
+## Quick start
 
 ```sh
 npm install
-npm run dev      # http://localhost:5173
-npm run build    # production bundle in dist/
-npm run preview
+npm run dev        # http://localhost:5173
 ```
 
-## Structure
+`npm run dev` binds to `0.0.0.0`, so you can also open the game on a phone on
+the same Wi-Fi:
+
+```sh
+http://<your-laptop-IP>:5173
+```
+
+### Production / offline
+
+```sh
+npm run build      # static bundle in dist/
+npm run preview    # serves dist/ locally
+```
+
+`dist/` is a self-contained PWA: copy it to any static host (or serve it with
+`npm run preview`) and install it from the browser.
+
+---
+
+## Controls
+
+| Action | Keyboard |
+| --- | --- |
+| Throttle / brake | `W` `S` or `↑` `↓` |
+| Steer | `A` `D` or `←` `→` |
+| Handbrake | `Space` |
+| Horn | `H` |
+| Camera (6 modes) | `V` — chase, cockpit, bonnet, top, front, orbit |
+| Front view toggle | `F` |
+| Indicators | `Q` / `E` |
+| Hazards | `X` |
+| Day / night | `N` |
+| Weather | `U` |
+| Cruise control | `Z`, adjust with `+` / `-` |
+| Speed limiter | `L` |
+| Full map | `K`, zoom with `G` |
+| Garage | `B` |
+| Trip history | `T` |
+| Cancel booking | `C` |
+| New bookings | `R` |
+| Accept booking 1–3 | `1` `2` `3` |
+| Quality cycle | `O` |
+| Pause / menu | `M` or `Esc` |
+
+On touch devices, on-screen pads appear automatically: steering on the left,
+horn / brake / gas on the right, with the gas pedal enlarged.
+
+---
+
+## Project structure
 
 ```
-index.html          markup + HUD
-public/assets/      PBR textures + HDR environment (CC0, Poly Haven)
-public/sw.js        offline service worker (production only)
-public/manifest.webmanifest + assets/icon*.svg
+index.html              markup, menu, HUD and touch controls
+public/
+  assets/               PBR textures + HDR environment (CC0, Poly Haven)
+  sw.js                 offline service worker (production only)
+  manifest.webmanifest  installable web app metadata
 src/
-  main.js           entry point + service-worker registration
-  style.css         all UI styling
-  engine.js         renderer, post-processing, quality tiers, mobile detection
-  assets.js         PBR texture / HDR loaders (KTX2-ready pipeline)
-  game.js           world, vehicles, traffic, career loop, driving physics
+  main.js               entry point + service-worker registration
+  style.css             all UI styling and responsive breakpoints
+  engine.js             renderer, post-processing, quality tiers, mobile detection
+  assets.js             PBR texture / HDR loaders (KTX2-ready pipeline)
+  game.js               world, roads, vehicles, traffic, career loop, physics
 ```
 
-## Rendering
+---
+
+## Rendering & performance
 
 - Three.js r187, ACES filmic tone mapping, sRGB colour management
-- **Real HDR environment**: 1k Poly Haven puresky HDR, PMREM-prefiltered for
-  reflections on car paint and glass; intensity drops at night / in bad weather
-- **PBR ground**: photographic asphalt + concrete pavers with diffuse, normal
-  and ARM (AO/roughness/metalness) maps, wet-road roughness override in rain
-- Post-processing: bloom (high tier), tone map/output pass, SMAA
-- Quality tiers (`Low / Medium / High`) plus automatic FPS fallback:
-  - Low — direct render, pixel ratio 1, no post FX
-  - Medium — SMAA + shadows, pixel ratio ≤1.5 (mobile default)
-  - High — bloom + SMAA, 2048 shadows, pixel ratio ≤2 (desktop default)
+- **Real HDR environment** — 1k Poly Haven puresky HDR, PMREM-prefiltered for
+  reflections on paint and glass; intensity drops at night and in bad weather
+- **PBR ground** — photographic asphalt and concrete pavers with diffuse,
+  normal and ARM (AO / roughness / metalness) maps; wet-road roughness in rain
+- Post-processing: bloom (High), tone map / output pass, SMAA
+- Quality tiers plus an automatic FPS fallback:
 
-## Cockpit camera (press V until "Cockpit camera")
+| Tier | Render path | Pixel ratio | Shadows |
+| --- | --- | --- | --- |
+| Low | direct render, no post FX | 1.0 | off |
+| Medium | SMAA + shadows | ≤ 1.5 | 1024 |
+| High | bloom + SMAA | ≤ 2.0 | 2048 |
 
-- Driver sits right-hand side, eye at seat height with a subtle look-ahead; the
-  chase HUD speed/limit duplicates are hidden so the in-car dash reads clearly
-- **Full instrument cluster** (512×256 live canvas): analogue speed + tach with
-  redline, digital speed, gear (D1…/R), speed-limit sign, indicator lamps,
-  fuel % and engine temperature bars, odometer, clock and warning lamps
-  (low fuel / car damage / cruise)
-- **Centre infotainment screen** (448×256 live canvas): clock, weather + day/night,
-  current road name, turn-by-turn arrow + street + distance, estimated fare or
-  live meter, wallet balance, trip stage/patience, average rating and trip count
-- **Clear forward view**: dash top lowered and the eye moved back/up so the road
-  and junction markings stay visible instead of the bonnet
-- Clean 3-spoke leather wheel with a chrome hub and stitch line, dash hood, vents,
-  knobs and a shift lever (hands are intentionally left out — no floating blobs)
-- Reflective rear-view mirror with a frame (no extra scene render — cheap on phones)
-- Slimmer A-pillars so the cockpit view of the road is less obstructed
-- Gear lever and indicator/wiper stalks added to the cockpit
-- Wheel-arch recesses added to the taxi body
+Phones start at Medium and step down automatically if the frame rate drops.
+Buildings, traffic, trees and street furniture are instanced to keep draw calls
+low on integrated GPUs.
 
-## Road markings & footpaths
+---
 
-- The road texture no longer bakes continuous white kerb lines, which used to run
-  straight through traffic-signal junctions
-- The old flat white edge stripes are gone entirely — the road edge is now given by
-  a **raised paved footpath** (14 cm above the asphalt), clipped before every
-  junction mouth
-- The vertical kerb/skirt faces that used to catch the sun and read as glowing
-  white lines have been removed; the footpath is now just the raised slab
-- Raised discs that used to sit above the road at bends were removed; they showed up
-  as bright plates once the ground was lifted
-- Junction mouths are filled with road-coloured asphalt discs so no ground shows
-  through the gaps between approach strips at traffic-signal intersections
-- Lane dashes, stop bars and zebra stripes use a matte lambert paint instead of an
-  unlit basic material, so they read as paint and stop blooming into a white glow
-- Stop bars span the full widened approach, zebra crossings stay inside the
-  carriageway, and pedestrians stand on the kerb rather than sinking into it
+## Junction & footpath geometry
 
-## Start screen & profile
+The road network is generated from a hand-authored graph. Footpaths are raised
+paved slabs (14 cm kerb) on both sides of every road:
 
-- The game opens directly on the menu — no splash screen, preview image or login
-- **Profile page**: avatar, driver tier, rating, trips, wallet, odometer,
-  challenge progress, taxi finish/horn, upgrade levels and recent trip history
-- Driver name is editable from the profile page; progress is migrated to the new
-  local save key, so renaming never loses data
-- Progress is saved automatically every 15 s while driving, when pausing, at the
-  end of each trip and when the page closes
-- Graphics quality and sound on/off are remembered across reloads
-- The menu doubles as the pause screen and shows a "Game paused" state
+- Each footpath side is clipped only where an adjacent road's asphalt actually
+  crosses it — not at a fixed junction radius, which used to cut 30 m+ out of
+  straight roads and leave bare ground.
+- Junction corners are filled with polygons that follow **both kerbs to the
+  point where they meet**, so a fill can never cross the asphalt or leave a gap,
+  even where two roads meet at a shallow angle.
+- The junction mouth is covered by the **convex hull of the approach road ends**
+  instead of a large road-coloured disc.
+- Lane dashes, stop bars and zebra stripes use matte paint, so they read as paint
+  rather than glowing white lines.
+
+---
+
+## Start screen, profiles & saving
+
+- The game opens directly on the menu — no splash screen, login or landing page.
+- Progress is stored locally per browser (`bts_u_<name>`, or `bts_guest`); no
+  account or server is involved. A legacy `bts` save is migrated automatically.
+- The **Profile** page shows avatar, tier, rating, trips, wallet, odometer,
+  challenge progress, taxi finish / horn, upgrades and recent trip history.
+- The driver name is editable from the profile page; renaming migrates the save
+  instead of losing it.
+- Progress saves automatically while driving, on pause, after each trip and when
+  the page closes. Graphics quality and sound are remembered across reloads.
+- The menu doubles as the pause screen and shows a "Game paused" state.
+
+---
+
+## Career & economy
+
+- Fares: base ₹60 + ₹22/km after the first 1.5 km, with surge multipliers and
+  larger tips (₹25, or ₹45 on rush bookings)
+- **Clean-drive bonus**: ₹50 for a 4.8★+ trip delivered on time
+- Passenger patience depends on pickup distance; bookings show distance and ETA
+- Fines: camera ₹150, rash driving ₹250, red light ₹60, pedestrian ₹100,
+  wreck ₹100, emergency fuel ₹80
+- Eight fuel stations across the map; refuelling costs ₹6/s
+- Ratings feed driver tiers: Rookie → Trusted → Pro → Elite
+
+---
 
 ## Phones & touch
 
-- Portrait layout keeps the HUD readable from 320 px up: compact stat panel and
-  minimap, the road-name chip moves under the left panel, and the speed cluster
-  is raised above the on-screen pads so nothing overlaps
-- Touch pads appear only on coarse-pointer devices — steering on the left,
-  horn/brake/gas on the right, with the gas pedal enlarged and highlighted
-- Landscape phones use a short-screen layout with compact pads; all sizes were
-  checked for overlap at 320×568, 360×640, 390×844, 568×320, 640×360 and 844×390
-- The menu and profile scroll instead of clipping on short screens, and
-  `safe-area-inset` keeps controls clear of notches and home bars
-- Touch input is pointer-event based (works on iOS/Android) and the pads never
-  block the speed gauges; auto-quality starts at Medium on phones and steps down
-  when frame rate drops
+- Portrait layout stays readable from 320 px up: compact stat panel and minimap,
+  road-name chip under the left panel, speed cluster above the touch pads
+- Touch pads appear only on coarse-pointer devices and never block the gauges
+- Landscape phones use a short-screen layout with compact pads
+- Checked for overlap at 320×568, 360×640, 390×844, 568×320, 640×360 and 844×390
+- Menu and profile scroll on short screens; `safe-area-inset` keeps controls
+  clear of notches and home bars
+
+---
 
 ## Install & offline
 
-- `npm run build` also emits a web app manifest, SVG icons and a service worker
-- The service worker is registered in production builds only (`vite preview` or a
-  static host); `npm run dev` is untouched
-- First visit caches the app shell, JS/CSS, textures and HDR; after that the game
-  launches with the server stopped or the device offline
-- On Android/Chrome and desktop Chrome/Edge the browser offers "Install app";
-  iOS can use Share → Add to Home Screen
-- Navigation is network-first (so a redeploy is picked up); hashed assets are
-  cache-first. Bump `CACHE = 'bts-vN'` in `public/sw.js` when shipping a build
-  that must invalidate old assets
+- `npm run build` emits the manifest, SVG icons and a service worker.
+- The service worker is registered in production builds only; `npm run dev` is
+  untouched.
+- First visit caches the app shell, JS/CSS, textures and HDR, so later launches
+  work with the server stopped or the device offline.
+- Chrome/Edge (Android and desktop) offer "Install app"; on iOS use
+  Share → Add to Home Screen.
+- Navigation is network-first so redeploys are picked up; hashed assets are
+  cache-first. Bump `CACHE = 'bts-vN'` in `public/sw.js` when a build must
+  invalidate old assets.
 
-## Building finish
+---
 
-- Buildings now carry procedural detail: AC units on facades, rooftop water tanks
-  and advertising hoardings with support poles (all instanced for performance)
-- Three height classes with window textures, tinted facades, roof slabs
-- Tree canopies use low-poly icosahedron blobs with reduced density and polygon
-  count for a good balance of volume and performance
+## Publish to GitHub
 
-## Vehicle finish
+The repository is already initialised. Create an empty repo on GitHub (no
+README, no .gitignore), then:
 
-- MPV shell in clearcoated white livery with black rubber window seals, B-pillars
-  and screen frames, chrome beltline, door handles, roof rails and arch lips
-- Front end: slatted grille, **recessed glass headlamps** that sit flush in the nose
-  (they no longer stick out past the bumper or float over the bonnet), indicators,
-  fog lamps, skid plate and number plate; rear: LED strip, reflectors, plate and
-  chrome exhaust. Headlamps ignite at night/rain instead of glowing white in daylight
-- Taxi roof board plus door decals, mud flaps, antenna and mirror glasses
-- Body paint exposed to a calibrated sun/hemisphere mix (bloom threshold raised)
-  so a white taxi keeps its panel shading instead of clipping to a glow
+```sh
+git remote add origin https://github.com/<username>/<repo>.git
+git push -u origin master
+```
 
-## Economy / gameplay tuning (this pass)
+Or use **Source Control → Publish Branch** in VS Code.
 
-- Fares: base ₹60 + ₹22/km, surge multipliers, larger tips (₹25 / ₹45 rush)
-- **Clean-drive bonus**: ₹50 for a 4.8★+ trip with no damage and on time
-- Rating is more forgiving: damage weight halved, violation/late penalties reduced
-- Fines rebalanced: camera ₹150, rash driving ₹250, red light ₹60,
-  pedestrian ₹100, wreck ₹100, emergency fuel ₹80
-- Passenger patience increased (60s + distance), booking list shows ETA
-- Fuel stations increased from 4 to 8 across the map; refuel cheaper (₹6/s)
+---
+
+## Development notes
+
+- `window.__qa` is a dev-only inspection hook (`import.meta.env.DEV`), used for
+  automated checks of trips, fares and saves. It is stripped from production
+  builds.
+- No runtime dependencies other than Three.js; no analytics, network calls or
+  third-party scripts at runtime.
+
+---
 
 ## Asset credits
 
 All assets are CC0 from [Poly Haven](https://polyhaven.com):
+
 - Textures: `asphalt_02`, `concrete_pavers_02`
 - HDRI: `kloofendal_43d_clear_puresky`
 
-## Next steps
+---
 
-1. **Buildings** — procedural facade overhaul (balconies, AC units, shopfronts,
-   weathering) + rooftop props (water tanks, parapets, hoardings). Cheap and
-   high-impact; no asset budget.
-2. **Trees** — Poly Haven scans are 50–200 MB, too heavy for mobile: render one
-   scan into billboard impostors / LOD atlas and instance those.
-3. **Vehicles** — source CC0 GLTF cars, bake LODs, swap the procedural taxi and
-   the top traffic types.
-4. **Lighting** — cascaded shadow maps, contact shadows, light pollution at night.
-5. **Physics** — Rapier + raycast suspension, tyre slip curves, weight transfer.
-6. **Audio** — 3D positional engine / horn / city ambience.
-7. **Accessibility & input** — key remapping, gamepad support, colourblind-safe HUD.
-   (PWA install/offline is now done.)
+## Roadmap
+
+1. **Buildings** — balconies, shopfronts, weathering and rooftop props
+2. **Trees** — bake Poly Haven scans into billboard impostors / LODs
+3. **Vehicles** — CC0 GLTF cars with baked LODs for the taxi and traffic
+4. **Lighting** — cascaded shadow maps, contact shadows, night light pollution
+5. **Physics** — Rapier + raycast suspension, tyre slip curves, weight transfer
+6. **Audio** — 3D positional engine, horn and city ambience
+7. **Accessibility & input** — key remapping, gamepad support, colourblind-safe HUD
