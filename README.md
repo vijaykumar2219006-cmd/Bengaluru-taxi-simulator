@@ -89,6 +89,21 @@ src/
 - Graphics quality and sound on/off are remembered across reloads
 - The menu doubles as the pause screen and shows a "Game paused" state
 
+## Phones & touch
+
+- Portrait layout keeps the HUD readable from 320 px up: compact stat panel and
+  minimap, the road-name chip moves under the left panel, and the speed cluster
+  is raised above the on-screen pads so nothing overlaps
+- Touch pads appear only on coarse-pointer devices — steering on the left,
+  horn/brake/gas on the right, with the gas pedal enlarged and highlighted
+- Landscape phones use a short-screen layout with compact pads; all sizes were
+  checked for overlap at 320×568, 360×640, 390×844, 568×320, 640×360 and 844×390
+- The menu and profile scroll instead of clipping on short screens, and
+  `safe-area-inset` keeps controls clear of notches and home bars
+- Touch input is pointer-event based (works on iOS/Android) and the pads never
+  block the speed gauges; auto-quality starts at Medium on phones and steps down
+  when frame rate drops
+
 ## Building finish
 
 - Buildings now carry procedural detail: AC units on facades, rooftop water tanks

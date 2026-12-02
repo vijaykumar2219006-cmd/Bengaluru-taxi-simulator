@@ -9,8 +9,7 @@ const FU=[[-210,200],[300,700],[1600,195],[900,1700],[1855,188],[950,2218],[-193
 /* ---------- audio ---------- */
 let AC;function au(){if(!AC)try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}if(AC&&AC.state==='suspended'&&!MUTE)AC.resume()}
 function tone(f,d,ty,v,f2){if(!AC)return;try{const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=ty;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.linearRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(t+d)}catch(e){}}
-function logout(){save();curUser=null;try{localStorage.removeItem('bts_session')}catch(e){}resetUI();updateProfileUI()}
-function updateProfileUI(){const u=curUser||'Guest';$('pname').textContent=u;$('rat2').textContent=tN?tSum/tN .toFixed(1):'–';$('trn2').textContent=tN;$('wal2').textContent=Math.round(wallet);const a=tN?tSum/tN:0;const ti=tN>=15&&a>=4.7?3:tN>=8&&a>=4.5?2:tN>=3&&a>=4.2?1:0;$('ptier').textContent=['Rookie driver','Trusted driver','Pro driver','Elite driver'][ti];const av=['👤',' ',' ',' '];$('avatar').textContent=av[ti]||' '}
+function updateProfileUI(){const u=curUser||'Guest';$('pname').textContent=u;$('rat2').textContent=tN?(tSum/tN).toFixed(1):'–';$('trn2').textContent=tN;$('wal2').textContent=Math.round(wallet);const a=tN?tSum/tN:0;const ti=tN>=15&&a>=4.7?3:tN>=8&&a>=4.5?2:tN>=3&&a>=4.2?1:0;$('ptier').textContent=['Rookie driver','Trusted driver','Pro driver','Elite driver'][ti];const av=['👤',' ',' ',' '];$('avatar').textContent=av[ti]||' '}
 addEventListener('pagehide',save);
 
 /* ---------- scene ---------- */
@@ -748,9 +747,13 @@ const meterFare=t=>(60+Math.max(0,t.dist*.002-1.5)*22+t.wait*.02)*t.surge;
 const tgt=()=>trip?(trip.stage?trip.t:trip.f):null;
 let curUser=null;
 function userKey(){return curUser?'bts_u_'+curUser:'bts_guest'}
-function save(){try{localStorage.setItem(userKey(),JSON.stringify({w:wallet,n:tN,s:tSum,h:hist.slice(-8),c:CARC,u:UPL,hn:hornType,ch:CHL}))}catch(e){}}
-function loadProfile(){wallet=0;tN=0;tSum=0;hist=[];UPL={eng:0,tyre:0,brk:0,tank:0};CARC={c:'#f6f6f1',f:0};hornType=0;CHL={a:0,b:0,c:0};try{const o=JSON.parse(localStorage.getItem(userKey())||'null');if(o){wallet=o.w||0;tN=o.n||0;tSum=o.s||0;hist=o.h||[];if(o.c)CARC=o.c;if(o.u)UPL=o.u;hornType=o.hn||0;if(o.ch)CHL=o.ch}}catch(e){}applyUP();applyCar();updateProfileUI()}
-try{const s=localStorage.getItem('bts_session');if(s){curUser=s;loadProfile()}}catch(e){}applyUP();applyCar();
+function save(){try{localStorage.setItem(userKey(),JSON.stringify({w:wallet,n:tN,s:tSum,h:hist.slice(-8),c:CARC,u:UPL,hn:hornType,ch:CHL,o:Math.round(ODO)}))}catch(e){}}
+function loadProfile(){wallet=0;tN=0;tSum=0;hist=[];UPL={eng:0,tyre:0,brk:0,tank:0};CARC={c:'#f6f6f1',f:0};hornType=0;CHL={a:0,b:0,c:0};try{
+ let raw=localStorage.getItem(userKey());
+ if(!raw){const legacy=localStorage.getItem('bts');if(legacy){localStorage.setItem(userKey(),legacy);localStorage.removeItem('bts');raw=legacy}}
+ const o=JSON.parse(raw||'null');if(o){wallet=o.w||0;tN=o.n||0;tSum=o.s||0;hist=o.h||[];if(o.c)CARC=o.c;if(o.u)UPL=o.u;hornType=o.hn||0;if(o.ch)CHL=o.ch;if(o.o)ODO=o.o}}catch(e){}applyUP();applyCar();updateProfileUI()}
+try{const s=localStorage.getItem('bts_session');if(s)curUser=s}catch(e){}
+loadProfile();
 /* ---------- start game directly (no name entry) ---------- */
 function enterGame(){showMenu()}
 function showMenu(){try{setCam(0)}catch(e){};const m=$('menu');if(m)m.style.display='flex';const ps=$('pstate');if(ps&&!mode)ps.textContent='Choose a mode to drive';updateProfileUI()}
@@ -783,7 +786,6 @@ function renameDriver(){const inp=$('profNameInput');if(!inp)return;const nm=inp
  if(oldKey!=='bts_guest')try{localStorage.removeItem(oldKey)}catch(e){}
  loadProfile();renderProfile();toast('Driver renamed to '+nm)}
 {const pb=$('pbtn');if(pb)pb.onclick=openProfile;const pc=$('profClose');if(pc)pc.onclick=closeProfile;const pf=$('prof');if(pf)pf.addEventListener('pointerdown',function(e){if(e.target===pf)closeProfile()});const rb=$('profRename');if(rb)rb.onclick=renameDriver;const ri=$('profNameInput');if(ri)ri.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();renameDriver()}});const sb=$('snd');if(sb&&MUTE)sb.textContent='Off'}
-function resetUI(){wallet=0;tN=0;tSum=0;hist=[];UPL={eng:0,tyre:0,brk:0,tank:0};CARC={c:'#f6f6f1',f:0};hornType=0;CHL={a:0,b:0,c:0};applyUP();applyCar()}
 addEventListener('pagehide',save);
 /* bookings */
 function genBook(){book=[];const used={};let g=0;
@@ -990,7 +992,11 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!menu&&!g
 POST=createPostFX(R,sc,cam);applyQuality(POST,QL);setQ(QL,1);
 cam.position.set(-10,6,25);requestAnimationFrame(frame);
 /* inline HTML handlers live outside module scope, so expose the ones the markup calls */
-Object.assign(window,{setQ,toggleSnd,resetCareer,resumeGame,fmz,fmFit,drawFM,toggleFM,setCam,enterGame,logout,loadProfile,applyUP,applyCar,resetUI,showMenu,openProfile,closeProfile});
+Object.assign(window,{setQ,toggleSnd,resetCareer,resumeGame,fmz,fmFit,drawFM,toggleFM,setCam,enterGame,loadProfile,applyUP,applyCar,showMenu,openProfile,closeProfile});
+/* dev-only inspection hook for automated QA — dead code in production builds */
+if(import.meta.env.DEV){
+ window.__qa={get pl(){return pl},get trip(){return trip},get book(){return book},get PXm(){return PXm},get mode(){return mode},get hist(){return hist},get wallet(){return wallet},get tN(){return tN},acc,genBook,arrive,tgt,pinfo,start};
+}
 /* ---------- phase 2: PBR ground textures + HDR reflections ---------- */
 (async()=>{
  try{
