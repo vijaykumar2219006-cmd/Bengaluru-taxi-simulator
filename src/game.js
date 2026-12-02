@@ -90,14 +90,36 @@ const rib=(off,y,tm)=>{const pos=[],uv=[],idx=[];let vi=0;EDG.forEach(e=>{const 
 rib(0,.06,asTex);const MAT_RD=ROADM[0];
 const MAT_SW=new THREE.MeshStandardMaterial({map:swTex,emissiveMap:swTex,emissive:0x000000,roughness:.92,metalness:0,side:THREE.DoubleSide});
 MAT_SW.userData.k='#7a7a84';ROADM.push(MAT_SW);NMAT.push(MAT_SW);
-/* raised footpaths: 14 cm kerb above the road, clipped at every junction mouth.
-   Vertical kerb faces use a dark concrete material (MAT_KERB) so they never read
-   as glowing white lines; only the raised top + outer skirt use pavers (MAT_SW). */
+/* raised footpaths: 14 cm kerb above the road. Each strip is held back only as
+   far as the asphalt of a road that actually crosses it at that node (a fixed
+   junction radius used to cut 30 m+ out of every footpath and left the corner
+   fills bridging straight across the junction). */
+function endClip(nd,o,sd,eLen){
+ if(nd.eds.length<3)return 1.5;
+ const d=o.out,n=[-d[1]*sd,d[0]*sd],t0=o.w/2+.02,t1=o.w/2+3.4;
+ let best=1.5;
+ for(const q of nd.eds){
+  if(q===o||q.e===o.e||q.e.name===o.e.name)continue;
+  const A=d[0]*q.out[1]-d[1]*q.out[0];
+  if(Math.abs(A)<.12)continue;
+  const B=n[0]*q.out[1]-n[1]*q.out[0],h=q.w/2+.4;
+  const u1=A>0?(h-B*t0)/A:(-h-B*t0)/A;
+  const u2=A>0?(h-B*t1)/A:(-h-B*t1)/A;
+  const u=Math.max(u1,u2);
+  if(u>best)best=u;
+ }
+ return Math.min(best,eLen*.5);
+}
 {const pos=[],uv=[],idx=[];let vi=0;const KY=.2,KB=.05,KO=-.05;
  const quad=(a,b,c,d)=>{pos.push(a[0],a[1],a[2],b[0],b[1],b[2],c[0],c[1],c[2],d[0],d[1],d[2]);uv.push(a[3],a[4],b[3],b[4],c[3],c[4],d[3],d[4]);idx.push(vi,vi+1,vi+2,vi+1,vi+3,vi+2);vi+=4};
- EDG.forEach(e=>{const s0=e.na.eds.length>=3?e.na.R+1.5:1.5,s1=e.len-(e.nb.eds.length>=3?e.nb.R+1.5:1.5);
-  if(s1-s0<1.2)return;
-  [1,-1].forEach(sd=>{let pT=null,pO=null;
+ EDG.forEach(e=>{const ea=e.na.eds.find(o=>o.e===e),eb=e.nb.eds.find(o=>o.e===e);
+  [1,-1].forEach(sd=>{
+   /* the edge tangent points into the edge at na but out of it at nb, so the
+      same sd is the opposite kerb at the far end */
+   const c0=endClip(e.na,ea,sd,e.len),c1=endClip(e.nb,eb,-sd,e.len),s0=c0,s1=e.len-c1;
+   ea[sd===1?'clipP':'clipN']=c0;eb[sd===1?'clipN':'clipP']=c1;
+   if(s1-s0<1.2)return;
+   let pT=null,pO=null;
    for(let s=s0;;s+=3){const ss=Math.min(s,s1),q=at(e,ss),tx=q[2],tz=q[3];
     const nx=-tz*sd,nz=tx*sd,p=[q[0],q[1]],a=e.w/2+.02,b=e.w/2+3.4,v=ss/7;
     const A=[p[0]+nx*a,KY,p[1]+nz*a,0,v],B=[p[0]+nx*b,KY,p[1]+nz*b,1,v];
@@ -108,24 +130,38 @@ MAT_SW.userData.k='#7a7a84';ROADM.push(MAT_SW);NMAT.push(MAT_SW);
     if(ss>=s1)break}})});
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
  const mm=new THREE.Mesh(g,MAT_SW);mm.receiveShadow=true;mm.castShadow=true;mm.frustumCulled=false;sc.add(mm)}
-/* corner fills: join the footpath bands around every node so there is no gap at
-   bends or junction corners (the strips themselves are clipped at each node) */
-{const pos=[],uv=[],idx=[];const W=p=>[p[0],p[1],p[2],p[0]*.294,p[2]*.143];
- const quad=(a,b,c,d)=>{const n=pos.length/3;const A=W(a),B=W(b),C=W(c),D=W(d);pos.push(A[0],A[1],A[2],B[0],B[1],B[2],C[0],C[1],C[2],D[0],D[1],D[2]);uv.push(A[3],A[4],B[3],B[4],C[3],C[4],D[3],D[4]);idx.push(n,n+1,n+2,n,n+2,n+3)};
+/* corner fills: wrap the footpath around every corner. Each fill follows both
+   kerbs from a band end to the point where they meet, so it tiles the corner
+   exactly: it cannot cross asphalt and it cannot leave a gap. The previous
+   single quad did both whenever two roads met at a shallow angle. */
+{const pos=[],uv=[],idx=[];let vi=0;
+ const tri=(a,b,c)=>{let u=b,v=c;const cr=(u[0]-a[0])*(v[1]-a[1])-(u[1]-a[1])*(v[0]-a[0]);if(cr<0){const t=u;u=v;v=t}
+  const A=[a[0],.2005,a[1],a[0]*.294,a[1]*.143],B=[u[0],.2005,u[1],u[0]*.294,u[1]*.143],C=[v[0],.2005,v[1],v[0]*.294,v[1]*.143];
+  pos.push(A[0],A[1],A[2],B[0],B[1],B[2],C[0],C[1],C[2]);uv.push(A[3],A[4],B[3],B[4],C[3],C[4]);idx.push(vi,vi+1,vi+2);vi+=3};
+ const poly=P=>{const V=P.map(p=>new THREE.Vector2(p[0],p[1]));THREE.ShapeUtils.triangulateShape(V,[]).forEach(f=>tri(P[f[0]],P[f[1]],P[f[2]]))};
  Object.values(NODES).forEach(nd=>{
   if(nd.eds.length<2)return;
-  const j=nd.eds.length>=3,cl=j?nd.R+1.5:1.5;
-  const E=nd.eds.map(o=>{const d=o.out;return{d,L:[-d[1],d[0]],w:o.w,a:Math.atan2(d[0],d[1])}}).sort((p,q)=>p.a-q.a);
+  const E=nd.eds.map(o=>{const d=o.out;return{o,d,L:[-d[1],d[0]],w:o.w,a:Math.atan2(d[0],d[1])}}).sort((p,q)=>p.a-q.a);
   for(let i=0;i<E.length;i++){
    const A=E[i],B=E[(i+1)%E.length],a2=(i+1<E.length)?B.a:B.a+Math.PI*2,mid=(A.a+a2)/2,bx=Math.sin(mid),bz=Math.cos(mid);
    const sa=Math.sign(A.L[0]*bx+A.L[1]*bz)||1,sb=Math.sign(B.L[0]*bx+B.L[1]*bz)||1;
-   const pt=(o,sd,off,y)=>[nd.x+o.d[0]*cl+o.L[0]*sd*off,y,nd.z+o.d[1]*cl+o.L[1]*sd*off];
-   const i1=pt(A,sa,A.w/2+.02,.2015),o1=pt(A,sa,A.w/2+3.4,.2015),i2=pt(B,sb,B.w/2+.02,.2015),o2=pt(B,sb,B.w/2+3.4,.2015);
-   const cx=(i1[0]+o1[0]+o2[0]+i2[0])/4,cz=(i1[2]+o1[2]+o2[2]+i2[2])/4;
-   let bad=false;
-   for(const o of nd.eds){const od=o.out,dx=cx-nd.x,dz=cz-nd.z;if(Math.abs(dx*od[1]-dz*od[0])<o.w/2+.3){bad=true;break}}
-   if(bad)continue;
-   quad(i1,o1,o2,i2);
+   const clOf=(o,sd)=>(sd===1?o.clipP:o.clipN)||1.5;
+   const pt=(o,sd,off)=>{const c=clOf(o.o,sd);return[nd.x+o.d[0]*c+o.L[0]*sd*off,nd.z+o.d[1]*c+o.L[1]*sd*off]};
+   const i1=pt(A,sa,A.w/2+.02),o1=pt(A,sa,A.w/2+3.4),i2=pt(B,sb,B.w/2+.02),o2=pt(B,sb,B.w/2+3.4);
+   const P=[i1,o1,o2,i2];
+   if(nd.eds.length>=3){ /* close the wedge at the point where the two kerbs meet */
+    const den=A.d[0]*B.d[1]-A.d[1]*B.d[0];
+    if(Math.abs(den)>.25){
+     const a0=nd.x+A.L[0]*sa*(A.w/2+.02),a1=nd.z+A.L[1]*sa*(A.w/2+.02);
+     const b0=nd.x+B.L[0]*sb*(B.w/2+.02),b1=nd.z+B.L[1]*sb*(B.w/2+.02);
+     const t=((b0-a0)*B.d[1]-(b1-a1)*B.d[0])/den;
+     P.push([a0+A.d[0]*t,a1+A.d[1]*t]);
+    }
+   }
+   const Q=[];for(const p of P){const l=Q[Q.length-1];if(!l||Math.hypot(l[0]-p[0],l[1]-p[1])>.05)Q.push(p)}
+   if(Q.length>2&&Math.hypot(Q[0][0]-Q[Q.length-1][0],Q[0][1]-Q[Q.length-1][1])<.05)Q.pop();
+   if(Q.length<3)continue;
+   poly(Q);
   }
  });
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
@@ -153,9 +189,27 @@ let LI=null,PI=null;const LON=['#ff2a2a','#ffb020','#22d36a'],LOF=['#3a0d0d','#3
 function addSeg(x0,z0,x1,z1,hw,e){const s=[x0,z0,x1,z1,hw,e];for(let cx=Math.floor((Math.min(x0,x1)-hw-26)/CS);cx<=Math.floor((Math.max(x0,x1)+hw+26)/CS);cx++)for(let cz=Math.floor((Math.min(z0,z1)-hw-26)/CS);cz<=Math.floor((Math.max(z0,z1)+hw+26)/CS);cz++)(SG[cx+','+cz]=SG[cx+','+cz]||[]).push(s)}
 function sigLeft(nd,ph){const t=(clk+nd.off)%CYC;if(ph===0)return t<11?11-t:t<13?13-t:CYC-t;return t<15?15-t:t<26?26-t:t<28?28-t:CYC-t+15}
 SIGS.forEach(nd=>addSeg(nd.x,nd.z,nd.x,nd.z,nd.R-1,nd.eds[0].e));
-/* fill the junction mouth with road colour so no ground shows through the gaps
-   between the approach strips at traffic-signal intersections */
-SIGS.forEach(nd=>{const d=new THREE.Mesh(new THREE.CircleGeometry(nd.R+1.5,40),MAT_RD);d.rotation.x=-Math.PI/2;d.position.set(nd.x,.061,nd.z);d.receiveShadow=true;d.castShadow=false;sc.add(d)});
+/* Junction apron: a convex patch through the road corners of every approach.
+   The old R+1.5 circle spilled a 30 m+ dark disc over the footpaths and ground
+   at shallow junctions; this only covers what the road ends actually enclose. */
+{const pos=[],uv=[],idx=[];let vi=0;
+ const cr=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+ SIGS.forEach(nd=>{
+  const pts=[];
+  nd.eds.forEach(o=>{const px=-o.out[1]*(o.w/2),pz=o.out[0]*(o.w/2);pts.push([nd.x+px,nd.z+pz],[nd.x-px,nd.z-pz])});
+  pts.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const lo=[];for(const p of pts){while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p)<=0)lo.pop();lo.push(p)}
+  const up=[];for(let i=pts.length-1;i>=0;i--){const p=pts[i];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p)<=0)up.pop();up.push(p)}
+  const h=lo.slice(0,-1).concat(up.slice(0,-1));
+  if(h.length<3)return;
+  let ar=0;for(let i=0;i<h.length;i++){const a=h[i],b=h[(i+1)%h.length];ar+=a[0]*b[1]-b[0]*a[1]}
+  if(ar<0)h.reverse();
+  const b0=vi;
+  h.forEach(p=>{pos.push(p[0],.055,p[1]);uv.push(p[0]*.18,p[1]*.18);vi++});
+  for(let i=1;i<h.length-1;i++)idx.push(b0,b0+i,b0+i+1);
+ });
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
+ const m=new THREE.Mesh(g,MAT_RD);m.receiveShadow=true;m.castShadow=false;sc.add(m)}
 {const zm=new THREE.InstancedMesh(new THREE.BoxGeometry(.55,.03,3),PAINTm(),3000),sb=new THREE.InstancedMesh(new THREE.BoxGeometry(1,.03,.45),PAINTm(),500),d=new THREE.Object3D(),PO=[],AR=[],HS=[],BP=[],PHS=[],LMP=[],PLP=[];
  let zi=0,si=0;zm.frustumCulled=sb.frustumCulled=false;
  const put=(arr,x,y,z,th,sx,sy,sz)=>{d.position.set(x,y,z);d.rotation.set(0,th,0);d.scale.set(sx||1,sy||1,sz||1);d.updateMatrix();arr.push(d.matrix.clone())};
