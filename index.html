@@ -16,7 +16,7 @@
 <!-- ================= HUD ================= -->
 <div id="ui">
   <div id="tl" class="pn">
-    <div class="tlhead"><div id="wal">Free drive</div><button id="pauseBtn" type="button" aria-label="Open menu">☰</button></div>
+    <div class="tlhead"><div id="wal">Free drive</div><button id="hbBtn" type="button" aria-label="Handbrake" title="Handbrake">P</button><button id="pauseBtn" type="button" aria-label="Open menu">☰</button></div>
     <div class="sm">Rating <span id="rat">–</span> · Trips <span id="trn">0</span></div>
     <div class="sm">Fuel</div>
     <div class="bar"><i id="fb"></i></div>
@@ -95,6 +95,14 @@
       &nbsp; <button id="rc" onclick="resetCareer()">Reset career</button>
     </div>
 
+    <div class="sm sb">
+      Weather
+      <button class="wxbtn" data-wx="0" onclick="setWx(0)">Clear</button>
+      <button class="wxbtn" data-wx="1" onclick="setWx(1)">Rain</button>
+      <button class="wxbtn" data-wx="2" onclick="setWx(2)">Fog</button>
+      &nbsp; Time <button id="dnBtn" onclick="toggleNight()">Night</button>
+    </div>
+
     <p class="sm kbd-only" style="margin-top:14px;line-height:1.7">
       <b>Drive:</b> W/S or ↑/↓ gas &amp; brake · A/D or ←/→ steer · Space handbrake<br>
       H horn · V camera · F front view · Q/E indicators · X hazards<br>
@@ -102,7 +110,8 @@
     </p>
     <p class="sm mobile-only" style="margin-top:14px;line-height:1.7">
       <b>Touch:</b> LEFT / RIGHT to steer · GAS / BRAKE to drive · CRUISE holds speed<br>
-      Tap the minimap for the full map · ☰ in the top-left panel opens the menu
+      <b>P</b> in the top-left panel is the handbrake · ☰ opens this menu<br>
+      Weather and day/night are on this menu too
     </p>
   </div>
 </div>

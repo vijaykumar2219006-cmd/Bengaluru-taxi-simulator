@@ -686,8 +686,10 @@ function applyEnv(){const n=night,w=wx,C=[['#2f6dc9','#a9cde9'],['#59626e','#9aa
  hemi.intensity=n?.35:.42;sun.intensity=(n?.15:1.6)*[1,.55,.6][w];sun.color.set(n?'#8fa8ff':'#fff1d6');R.toneMappingExposure=(n?1.0:.85)*(w?.92:1);sc.environmentIntensity=n?.18:(w?.45:.7);
  SM.forEach(m=>m.emissive.setHex(n?0xffffff:0));LP.forEach(m=>m.color.set(n?'#ffd98a':'#6b6b6b'));LG.opacity=n?.75:(w?.35:0);tx.hl.intensity=(n||w)?2:0;HLm.color.set((n||w)?'#ffffff':'#e9f1f8');HLm.emissive.setHex((n||w)?0xfff2c8:0x000000);
  NMAT.forEach(m=>m.emissive.set(n?m.userData.k:'#000000'));ROADM.forEach(m=>{m.roughness=w===1?.42:.95;m.metalness=w===1?.12:0;m.color.set(m.userData.tint?(w===1?m.userData.tintWet:m.userData.tint):(w===1?'#8d939c':'#ffffff'))});rain.visible=w===1;try{envUpd()}catch(e){}}
-function setNight(n){night=n;applyEnv()}
-function setWx(w){wx=w;applyEnv();rainSnd(w===1);toast(['Clear weather','Rain: roads are slippery, wipers on','Fog: visibility is low'][w])}
+function setNight(n){night=n;applyEnv();const b=$('dnBtn');if(b)b.textContent=night?'Day':'Night'}
+function syncWx(){document.querySelectorAll('.wxbtn').forEach(b=>b.classList.toggle('on',+b.dataset.wx===wx))}
+function setWx(w){wx=w;applyEnv();rainSnd(w===1);syncWx();toast(['Clear weather','Rain: roads are slippery, wipers on','Fog: visibility is low'][w])}
+function toggleNight(){setNight(night^1);toast(night?'Night: headlights on':'Daytime: headlights off')}
 setNight(0);
 /* ---------- build 0.9: horn, speed limits, rash driving, cruise control, garage, challenges ---------- */
 let UPL={eng:0,tyre:0,brk:0,tank:0},CARC={c:'#f6f6f1',f:0},hornType=0,CHL={a:0,b:0,c:0},gOpen=0,HN=null;
@@ -728,7 +730,7 @@ function rashTick(dt){
  if(msg&&add>0){wMsg=msg;wT=1.4;if(clk-lastBeep>1.6){lastBeep=clk;tone(880,.12,'square',.05)}}else wT=Math.max(0,wT-dt);
  fineCd-=dt;if(rash>=100&&fineCd<=0){fineCd=20;rash=45;if(mode===2)wallet=Math.max(0,wallet-250);if(trip&&trip.stage)trip.viol++;toast('Traffic police stopped you for rash driving'+(mode===2?' - fine \u20B9250':''))}}
 /* cruise control (adaptive) and speed limiter */
-function cruiseK(V,b){if(!CR.on)return 0;if(b||K.Space||fuel<=0){CR.on=0;CR.auto=0;toast('Cruise off');return 0}
+function cruiseK(V,b){if(!CR.on)return 0;if(b||K.Space||hbOn||fuel<=0){CR.on=0;CR.auto=0;toast('Cruise off');return 0}
  let tv=CR.auto?curLim/3.6:CR.v;if(gapA<60)tv=Math.min(tv,Math.max(0,aheadV+(gapA-10)*.35));CR.tv=tv;return Math.max(0,Math.min(1,(tv-V)*.7))}
 function toggleCruise(){if(CR.on){CR.on=0;CR.auto=0;toast('Cruise off');return}if(Math.abs(pl.v)*3.6<20){toast('Cruise needs 20+ km/h');return}CR.on=1;CR.v=Math.min(pl.v,35);toast('Cruise set to '+Math.round(CR.v*3.6)+' km/h. Brake to cancel.')}
 function cruiseAdj(d){if(!CR.on)return;CR.auto=0;CR.v=Math.max(5.5,Math.min(35,CR.v+d/3.6));toast('Cruise '+Math.round(CR.v*3.6)+' km/h')}
@@ -885,7 +887,7 @@ function careerTick(dt){pxStep(dt);
  if(mode!==2||!trip){if(RT){RT=null;setRoute(null)}return}
  rtT-=dt;if(rtT<=0){rtT=.9;const t=tgt(),k=pinfo(t);setRoute(route(k.kx,k.kz))}
  if(trip.stage){const av=Math.abs(pl.v);trip.dist+=av*dt;if(av<.8)trip.wait+=dt;if(av*3.6>curLim+5)trip.spd+=dt;trip.jc-=dt;
-  if(trip.jc<=0&&av>3&&K.Space&&av>8){trip.jerk++;trip.jc=1.5}}
+  if(trip.jc<=0&&av>3&&(K.Space||hbOn)&&av>8){trip.jerk++;trip.jc=1.5}}
  else{trip.pt-=dt;if(trip.pt<=0){toast(trip.name+' cancelled: you took too long');tN++;tSum+=2;trip=null;RT=null;setRoute(null);save();genBook();$('bk').style.display='block'}}}
 function careerHud(){const m=$('meter'),a=$('ad');
  if(mode===2&&trip){m.style.display='block';
@@ -948,12 +950,15 @@ function pedDraw(){const c=[];for(const p of PD){p.dn=Math.hypot(p.x-pl.x,p.z-pl
   p.gy=(p.gy??gyOn)+(gyOn-(p.gy??gyOn))*.2;
   q.g.visible=true;q.g.position.set(p.x,p.gy,p.z);q.g.rotation.y=Math.atan2(tg[0]-p.x,tg[1]-p.z);walkAnim(q,p.mv,clk+p.an)})}
 /* ---------- input ---------- */
+let hbOn=0;
+function toggleHB(){hbOn^=1;const b=$('hbBtn');if(b)b.classList.toggle('on',!!hbOn);toast(hbOn?'Handbrake on':'Handbrake released')}
 addEventListener('keydown',e=>{if(profOpen&&e.code!=='Escape')return;if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault();K[e.code]=1;au();
  if(e.code==='KeyH'){if(!e.repeat)hornStart()}else if(e.code==='KeyV')setCam((cm+1)%6);else if(e.code==='KeyF')setCam(cm===4?0:4);else if(e.code==='KeyO')setQ((QL+2)%3);else if(e.code==='KeyQ'){IND[0]^=1;IND[1]=0}else if(e.code==='KeyE'){IND[1]^=1;IND[0]=0}else if(e.code==='KeyX'){IND[0]=IND[1]=(IND[0]&&IND[1])?0:1}else if(e.code==='KeyN')setNight(night^1);else if(e.code==='KeyM')openMenu();else if(e.code==='KeyT')toggleHist();else if(e.code==='KeyC')cancelTrip();else if(e.code==='KeyG')mmZ=(mmZ+1)%3;else if(e.code==='KeyZ')toggleCruise();else if(e.code==='KeyL')toggleLimiter();else if(e.code==='Equal'||e.code==='NumpadAdd')cruiseAdj(5);else if(e.code==='Minus'||e.code==='NumpadSubtract')cruiseAdj(-5);else if(e.code==='KeyU')setWx((wx+1)%3);else if(e.code==='KeyB')openGarage();else if(e.code==='KeyK')toggleFM();else if(e.code==='Escape'){if(profOpen)closeProfile();else if(fmOpen)toggleFM();else if(gOpen)gk('close');else if(menu&&mode)resumeGame();else if(!menu)openMenu()}
  else if(e.code==='KeyR'&&mode===2&&!trip)genBook();else if(/^Digit[1-3]$/.test(e.code))acc(+e.code[5]-1)});
 addEventListener('keyup',e=>{K[e.code]=0;if(e.code==='KeyH')hornStop()});
 document.querySelectorAll('#tch b').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();au();if(k)T[k]=1;else hornStart()});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>{if(k)T[k]=0;else hornStop()}))});
 {const pb=$('pauseBtn');if(pb)pb.onclick=()=>{au();openMenu()}}
+{const hb=$('hbBtn');if(hb)hb.onclick=()=>{au();toggleHB()}}
 {const sm=$('sum');if(sm)sm.onclick=()=>hideSum()}
 /* ---------- landscape play on phones ---------- */
 let rotSkip=0,rotBlock=0;
@@ -979,7 +984,7 @@ function engSnd(thr,sl){if(!AC)return;if(!EN){try{const o=AC.createOscillator(),
 function tick(dt){
  const g=K.ArrowUp||K.KeyW||T.g,b=K.ArrowDown||K.KeyS||T.b,l=K.ArrowLeft||K.KeyA||T.l,r=K.ArrowRight||K.KeyD||T.r;
  pl.brk=0;
- const V=pl.v,av=Math.abs(V),cr=cruiseK(V,b),thr=((g||cr>0)&&fuel>0)?1:0,tk=g?1:cr,hb=K.Space?1:0;
+ const V=pl.v,av=Math.abs(V),cr=cruiseK(V,b),thr=((g||cr>0)&&fuel>0)?1:0,tk=g?1:cr,hb=(K.Space||hbOn)?1:0;
  /* automatic 5-speed gearbox + engine torque curve */
  if(V<-.5)pl.gear=-1;else{if(pl.gear<1)pl.gear=1;if(1000+5000*av/GS[pl.gear-1]>5700&&pl.gear<5)pl.gear++;else if(pl.gear>1&&av<GS[pl.gear-2]*.62)pl.gear--}
  const gi=pl.gear<0?0:pl.gear-1;
@@ -1068,10 +1073,11 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;if(!menu&&!g
 POST=createPostFX(R,sc,cam);applyQuality(POST,QL);setQ(QL,1);
 cam.position.set(-10,6,25);requestAnimationFrame(frame);
 /* inline HTML handlers live outside module scope, so expose the ones the markup calls */
-Object.assign(window,{setQ,toggleSnd,resetCareer,resumeGame,fmz,fmFit,drawFM,toggleFM,setCam,enterGame,loadProfile,applyUP,applyCar,showMenu,openProfile,closeProfile});
+Object.assign(window,{setQ,toggleSnd,resetCareer,resumeGame,fmz,fmFit,drawFM,toggleFM,setCam,enterGame,loadProfile,applyUP,applyCar,showMenu,openProfile,closeProfile,setWx,setNight,toggleNight,toggleHB});
+syncWx();
 /* dev-only inspection hook for automated QA — dead code in production builds */
 if(import.meta.env.DEV){
- window.__qa={get pl(){return pl},get trip(){return trip},get book(){return book},get PXm(){return PXm},get mode(){return mode},get hist(){return hist},get wallet(){return wallet},get tN(){return tN},acc,genBook,arrive,tgt,pinfo,start};
+ window.__qa={get pl(){return pl},get trip(){return trip},get book(){return book},get PXm(){return PXm},get mode(){return mode},get hist(){return hist},get wallet(){return wallet},get tN(){return tN},get hb(){return hbOn},get wx(){return wx},get night(){return night},acc,genBook,arrive,tgt,pinfo,start,toggleHB,setWx,setNight};
 }
 /* ---------- phase 2: PBR ground textures + HDR reflections ---------- */
 (async()=>{
