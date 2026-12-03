@@ -442,7 +442,7 @@ function drawCl(bl){if((dcf^=1))return;
   q.textAlign='left';q.font='bold 12px sans-serif';q.fillStyle='#9fc0d8';
   q.fillText(trip.stage?((trip.dist*.002).toFixed(1)+' km \u00b7 '+(trip.surge>1?'\u26a1'+trip.surge+'\u00d7':'normal')+(trip.rush?' \u00b7 RUSH':'')):('Pickup \u00b7 '+Math.max(0,Math.ceil(trip.pt))+'s \u00b7 '+trip.name),14,252)}
  else{q.textAlign='center';q.font='bold 26px sans-serif';q.fillStyle='#3fd8ff';q.fillText(mode===2?'WAITING FOR BOOKINGS':'FREE DRIVE',QW/2,142);
-  q.font='14px sans-serif';q.fillStyle='#9fc0d8';q.fillText(mode===2?'Accept a booking on the right panel':'Explore Bengaluru \u00b7 M for the map',QW/2,170);
+  q.font='14px sans-serif';q.fillStyle='#9fc0d8';q.fillText(mode===2?(isMobile?'Tap a fare on the left':'Accept a booking on the right panel'):'Explore Bengaluru \u00b7 M for the map',QW/2,170);
   q.textAlign='left';q.font='bold 11px sans-serif';q.fillStyle='#7fa0b8';q.fillText('WALLET',14,206);
   q.font='bold 24px sans-serif';q.fillStyle='#eaf6ff';q.fillText('\u20b9'+Math.round(wallet),14,232);
   q.textAlign='left';q.font='bold 12px sans-serif';q.fillStyle='#9fc0d8';q.fillText(tN?('Avg rating '+(tSum/tN).toFixed(1)+' \u00b7 '+tN+' trips'):'No trips yet',14,252)}
@@ -788,7 +788,7 @@ if(fmc){fmc.addEventListener('pointerdown',e=>{FM.drag=1;FM.lx=e.clientX;FM.ly=e
 addEventListener('pointerup',()=>FM.drag=0);
 addEventListener('resize',()=>{if(fmOpen){fmc.width=innerWidth;fmc.height=innerHeight;drawFM()}});
 const $mm=$('mm');if($mm)$mm.onclick=toggleFM;
-function resumeGame(){if(!mode)return;menu=0;$('menu').style.display='none';rotUpdate()}
+function resumeGame(){if(!mode)return;menu=0;$('menu').style.display='none';if(mode===2&&!trip)$('bk').style.display='block';rotUpdate()}
 function toggleSnd(){MUTE^=1;const s=$('snd');if(s)s.textContent=MUTE?'Off':'On';try{localStorage.setItem('bts_mute',MUTE)}catch(e){}if(AC){if(MUTE){hornStop();AC.suspend()}else AC.resume()}}
 function resetCareer(){if(!rcArm){rcArm=1;$('rc').textContent='Click again to confirm';setTimeout(()=>{rcArm=0;$('rc').textContent='Reset career'},4000);return}
  rcArm=0;$('rc').textContent='Reset career';try{localStorage.removeItem(userKey())}catch(e){}wallet=0;tN=0;tSum=0;hist=[];UPL={eng:0,tyre:0,brk:0,tank:0};CARC={c:'#f6f6f1',f:0};hornType=0;CHL={a:0,b:0,c:0};applyUP();applyCar();trip=null;RT=null;setRoute(null);toast('Career data reset')}
@@ -853,7 +853,7 @@ function genBook(){book=[];const used={};let g=0;
   const fromAirport=Math.random()<.2,other=pick(PL.filter(p=>p!==AP)),b=mkBook(fromAirport?AP:other,fromAirport?other:AP);
   if(book.length>=3)book[2]=b;else book.push(b)}
  renderBook()}
-function renderBook(){$('bk').innerHTML='<b>Booking requests</b>'+book.map((b,i)=>`<div class="bq"><div>${b.name}: ${b.f[0]} → ${b.t[0]}</div><div class="sm">${b.km.toFixed(1)} km · ~${Math.max(1,Math.round(b.lim/60))} min · ₹${b.fare}${b.surge>1?' · ⚡'+b.surge+'×':''}${b.rush?' · RUSH':''} · pickup ${b.pd.toFixed(1)} km</div><button onclick="acc(${i})">Accept (${i+1})</button></div>`).join('')+'<div class="bq sm">'+TIERS[tier()]+' driver · T trips · C cancel · G map zoom</div>'}
+function renderBook(){$('bk').innerHTML='<b>Booking requests</b>'+book.map((b,i)=>`<div class="bq"><div class="bkroute"><span class="bkname">${b.name}: </span>${b.f[0]} → ${b.t[0]}</div><div class="sm bkmeta">${b.km.toFixed(1)} km · ~${Math.max(1,Math.round(b.lim/60))} min · ₹${b.fare}${b.surge>1?' · ⚡'+b.surge+'×':''}${b.rush?' · RUSH':''} · pickup ${b.pd.toFixed(1)} km</div><div class="sm bkmeta2">₹${b.fare} · ${b.km.toFixed(1)} km · ${b.pd.toFixed(1)} km${b.surge>1?' · ⚡'+b.surge+'×':''}${b.rush?' · RUSH':''}</div><button class="bkacc" onclick="acc(${i})">Accept<span class="bkk"> (${i+1})</span></button></div>`).join('')+'<div class="bq sm bkfoot">'+TIERS[tier()]+' driver · T trips · C cancel · G map zoom</div>'}
 function acc(i){if(mode!==2||trip||menu||!book[i])return;trip=Object.assign({stage:0,el:0,hp0:hp,dist:0,wait:0,jerk:0,spd:0,viol:0,jc:0},book[i]);$('bk').style.display='none';rtT=0;toast(trip.name+' is waiting at '+trip.f[0]+'. Follow the GPS line.')}
 window.acc=acc;
 function cancelTrip(){if(mode!==2||!trip)return;if(trip.stage){toast('Passenger is onboard. Drop them off first.');return}toast('Booking cancelled (rating hit)');tN++;tSum+=3;trip=null;RT=null;setRoute(null);save();genBook();$('bk').style.display='block'}
@@ -900,9 +900,10 @@ function arrive(){au();
   if(!dm&&!trip.jerk&&trip.spd<3&&!trip.viol)notes.push('Smooth, safe drive');if(dm)notes.push('Car damage');if(trip.jerk)notes.push(trip.jerk+' harsh moves');if(trip.spd>=3)notes.push('Speeding '+Math.round(trip.spd)+'s');if(trip.viol)notes.push('Red light jumped');if(late)notes.push('Arrived late');
   const km=(trip.dist*.002).toFixed(1),sr=Math.round(rt);wallet+=fare;tN++;tSum+=rt;chk(rt,trip);hist.push({f:trip.f[0],t:trip.t[0],km,fare,rt,note:notes[0]});if(hist.length>8)hist.shift();
   tone(988,.1,'square',.06);setTimeout(()=>tone(1319,.3,'square',.06),100);startAlight(trip.t);
-  const s=$('sum');s.innerHTML='<b>Trip complete</b><div>'+trip.f[0]+' → '+trip.t[0]+'</div><div class="sm">'+trip.name+' · '+km+' km</div><div class="bq">Meter ₹'+meter+(trip.surge>1?' (⚡'+trip.surge+'× surge)':'')+'<br>Tip ₹'+tip+(bonus?'<br>Clean drive +₹'+bonus:'')+(dp?'<br>Damage −₹'+dp:'')+'<div class="tot">₹'+fare+'</div></div><div class="stars">'+'★'.repeat(sr)+'☆'.repeat(5-sr)+'</div><div class="sm">'+notes.join(' · ')+'</div>';
-  s.style.display='block';clearTimeout(sumT);sumT=setTimeout(()=>s.style.display='none',9000);
-  trip=null;RT=null;setRoute(null);save();genBook();$('bk').style.display='block'}}
+  const s=$('sum');s.innerHTML='<b>Trip complete</b><div>'+trip.f[0]+' → '+trip.t[0]+'</div><div class="sm">'+trip.name+' · '+km+' km</div><div class="bq">Meter ₹'+meter+(trip.surge>1?' (⚡'+trip.surge+'× surge)':'')+'<br>Tip ₹'+tip+(bonus?'<br>Clean drive +₹'+bonus:'')+(dp?'<br>Damage −₹'+dp:'')+'<div class="tot">₹'+fare+'</div></div><div class="stars">'+'★'.repeat(sr)+'☆'.repeat(5-sr)+'</div><div class="sm">'+notes.join(' · ')+'</div><div class="sm" style="margin-top:8px;opacity:.65">Tap to continue</div>';
+  s.style.display='block';if(isMobile)$('bk').style.display='none';clearTimeout(sumT);sumT=setTimeout(hideSum,9000);
+  trip=null;RT=null;setRoute(null);save();genBook()}}
+function hideSum(){const s=$('sum');if(s)s.style.display='none';clearTimeout(sumT);if(mode===2&&!trip&&!menu)$('bk').style.display='block'}
 function toggleHist(){const h=$('hist');if(h.style.display==='block'){h.style.display='none';return}
  h.innerHTML='<b>Trip history</b> <span class="sm">(T to close)</span>'+(hist.length?hist.slice().reverse().map(x=>'<div class="bq">'+x.f+' → '+x.t+'<div class="sm">'+x.km+' km · ₹'+x.fare+' · '+'★'.repeat(Math.round(x.rt))+' · '+(x.note||'')+'</div></div>').join(''):'<div class="sm">No trips yet. Choose Taxi Career and accept a booking.</div>')+'<div class="bq sm">Lifetime: '+tN+' rated trips · average '+(tN?(tSum/tN).toFixed(1):'–')+' · '+TIERS[tier()]+' driver</div>'+chText();h.style.display='block'}
 /* ---------- kerbside pickup/drop: footpath passenger + painted bay ---------- */
@@ -952,6 +953,8 @@ addEventListener('keydown',e=>{if(profOpen&&e.code!=='Escape')return;if(e.code.s
  else if(e.code==='KeyR'&&mode===2&&!trip)genBook();else if(/^Digit[1-3]$/.test(e.code))acc(+e.code[5]-1)});
 addEventListener('keyup',e=>{K[e.code]=0;if(e.code==='KeyH')hornStop()});
 document.querySelectorAll('#tch b').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();au();if(k)T[k]=1;else hornStart()});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>{if(k)T[k]=0;else hornStop()}))});
+{const pb=$('pauseBtn');if(pb)pb.onclick=()=>{au();openMenu()}}
+{const sm=$('sum');if(sm)sm.onclick=()=>hideSum()}
 /* ---------- landscape play on phones ---------- */
 let rotSkip=0,rotBlock=0;
 const rotMq=matchMedia('(orientation: portrait)');
@@ -966,7 +969,7 @@ if(rotMq.addEventListener)rotMq.addEventListener('change',rotUpdate);
 /* Netlify free-plan badge (bottom-right iframe): keep the right touch cluster above it */
 {const bc=()=>document.body.classList.toggle('nlbadge',!!document.getElementById('nl-badge-frame'));bc();if(window.MutationObserver)new MutationObserver(bc).observe(document.documentElement,{childList:true,subtree:true})}
 function openMenu(){menu=1;$('b4').style.display=mode?'inline-block':'none';if(mode)save();if(EN){EN.g.gain.value=0;EN.sg.gain.value=0}$('menu').style.display='flex';const ps=$('pstate');if(ps)ps.textContent=mode?'Game paused':'Choose a mode to drive';rotUpdate()}
-function start(m){menu=0;mode=m;trip=null;au();$('menu').style.display='none';$('bk').style.display='none';if(m===2){genBook();$('bk').style.display='block'}toast(m===2?'Taxi Career: accept a booking (keys 1-3)':'Free Drive: explore the district');rotUpdate()}
+function start(m){menu=0;mode=m;trip=null;au();$('menu').style.display='none';$('bk').style.display='none';if(m===2){genBook();$('bk').style.display='block'}if(m===2){if(!isMobile)toast('Taxi Career: accept a booking (keys 1-3)')}else toast('Free Drive: explore the district');rotUpdate()}
 const _start=(m)=>{enterGame();start(m);lockLandscape()};
 $('b1').onclick=()=>_start(1);$('b2').onclick=()=>_start(2);$('b3').onclick=()=>{if(!curUser){curUser='Guest';try{localStorage.setItem('bts_session',curUser)}catch(e){}loadProfile()}enterGame();openGarage()};$('ccb').addEventListener('pointerdown',e=>{e.preventDefault();au();toggleCruise()});
 const GS=[8,14,21,29,38],GA=[7.5,6.2,4.8,3.6,2.8],SU={p:0,pv:0,r:0,rv:0,y:0,yv:0,bump:0};let CH=0,EN;
@@ -1029,7 +1032,7 @@ function hud(){
  $('fb').style.width=fuel+'%';$('fb').style.background=fuel<20?'#ef4444':'#f5c518';$('hbr').style.width=hp+'%';$('hbr').style.background=hp<30?'#ef4444':'#34d399';
  $('kmh').textContent=Math.round(Math.abs(pl.v)*3.6);$('gr').textContent=(pl.gear<0?'R':'D'+pl.gear)+' \u00b7 '+Math.round(pl.rpm/10)*10+' rpm'+(Math.abs(pl.vl)>2.5&&Math.abs(pl.v)>5?' \u00b7 DRIFT':'');$('rpm').style.width=Math.min(100,pl.rpm/63)+'%';$('rpm').style.background=pl.rpm>5600?'#ef4444':'#f5c518';$('rn').textContent=roadName()+(night?' · night':'');
  const t=tgt();let s;
- if(svc)s='Refuelling and repairs…';else if(mode!==2)s='Free drive: explore the district. Blue rings are fuel stations';else if(!trip)s='Accept a booking (press 1, 2 or 3)';
+ if(svc)s='Refuelling and repairs…';else if(mode!==2)s='Free drive: explore the district. Blue rings are fuel stations';else if(!trip)s=isMobile?'Tap a fare to accept':'Accept a booking (press 1, 2 or 3)';
  else if(!trip.stage)s='Pick up at '+trip.f[0];else s='Drop at '+trip.t[0]+' · '+Math.max(0,Math.ceil(trip.lim-trip.el))+'s left';
  if(trip&&trip.d<30&&Math.abs(pl.v)>=3.5)s='Slow down and pull over by the kerb';
  $('tc').textContent=s;

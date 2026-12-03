@@ -16,7 +16,7 @@
 <!-- ================= HUD ================= -->
 <div id="ui">
   <div id="tl" class="pn">
-    <div id="wal">Free drive</div>
+    <div class="tlhead"><div id="wal">Free drive</div><button id="pauseBtn" type="button" aria-label="Open menu">☰</button></div>
     <div class="sm">Rating <span id="rat">–</span> · Trips <span id="trn">0</span></div>
     <div class="sm">Fuel</div>
     <div class="bar"><i id="fb"></i></div>
@@ -95,10 +95,14 @@
       &nbsp; <button id="rc" onclick="resetCareer()">Reset career</button>
     </div>
 
-    <p class="sm" style="margin-top:14px;line-height:1.7">
+    <p class="sm kbd-only" style="margin-top:14px;line-height:1.7">
       <b>Drive:</b> W/S or ↑/↓ gas &amp; brake · A/D or ←/→ steer · Space handbrake<br>
       H horn · V camera · F front view · Q/E indicators · X hazards<br>
       N day/night · U weather · B garage · Z cruise · K map · T trips · M menu
+    </p>
+    <p class="sm mobile-only" style="margin-top:14px;line-height:1.7">
+      <b>Touch:</b> LEFT / RIGHT to steer · GAS / BRAKE to drive · CRUISE holds speed<br>
+      Tap the minimap for the full map · ☰ in the top-left panel opens the menu
     </p>
   </div>
 </div>

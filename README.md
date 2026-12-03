@@ -170,6 +170,11 @@ paved slabs (14 cm kerb) on both sides of every road:
   road-name chip under the left panel, speed cluster above the touch pads
 - Touch pads appear only on coarse-pointer devices and never block the gauges
 - Landscape phones use a short-screen layout with compact pads
+- Booking requests dock to the left under the stats panel on phones, so they
+  never sit under the touch pads; the list is compact and scrolls on very short
+  screens
+- A ☰ button in the stats panel opens the pause menu, and the trip summary is
+  tap-to-dismiss on phones
 - On phones the game asks you to rotate to landscape and locks the orientation
   where the browser allows it; **Continue in portrait** keeps the portrait
   layout available
