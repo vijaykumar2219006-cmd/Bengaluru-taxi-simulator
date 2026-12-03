@@ -116,3 +116,10 @@ html,body{height:100%;margin:0;overflow:hidden;background:#0d0c12;color:var(--in
 .rot-card p{font-size:13px;opacity:.8;margin:0 0 16px;line-height:1.5}
 #rotSkip{background:#ffffff1a;color:var(--ink);border:1px solid #ffffff33;border-radius:8px;padding:8px 14px;font:inherit;font-size:12px;cursor:pointer}
 @keyframes rotp{0%,20%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
+
+/* keep the right touch cluster clear of the Netlify free-plan badge */
+body.nlbadge #tch .g.r{bottom:calc(var(--sb) + 74px)}
+@media (pointer:coarse) and (max-height:420px){
+  body.nlbadge #tr{width:120px}
+  body.nlbadge #tr canvas{width:120px;height:120px}
+}

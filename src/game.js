@@ -963,6 +963,8 @@ async function lockLandscape(){
   if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape')}catch(e){}}
 if(rotMq.addEventListener)rotMq.addEventListener('change',rotUpdate);
 {const rs=$('rotSkip');if(rs)rs.onclick=()=>{rotSkip=1;rotUpdate()}}
+/* Netlify free-plan badge (bottom-right iframe): keep the right touch cluster above it */
+{const bc=()=>document.body.classList.toggle('nlbadge',!!document.getElementById('nl-badge-frame'));bc();if(window.MutationObserver)new MutationObserver(bc).observe(document.documentElement,{childList:true,subtree:true})}
 function openMenu(){menu=1;$('b4').style.display=mode?'inline-block':'none';if(mode)save();if(EN){EN.g.gain.value=0;EN.sg.gain.value=0}$('menu').style.display='flex';const ps=$('pstate');if(ps)ps.textContent=mode?'Game paused':'Choose a mode to drive';rotUpdate()}
 function start(m){menu=0;mode=m;trip=null;au();$('menu').style.display='none';$('bk').style.display='none';if(m===2){genBook();$('bk').style.display='block'}toast(m===2?'Taxi Career: accept a booking (keys 1-3)':'Free Drive: explore the district');rotUpdate()}
 const _start=(m)=>{enterGame();start(m);lockLandscape()};
