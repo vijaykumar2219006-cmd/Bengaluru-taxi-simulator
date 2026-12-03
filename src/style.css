@@ -156,6 +156,13 @@ body.nlbadge #tch .g.r{bottom:calc(var(--sb) + 74px)}
 @media (pointer:coarse) and (orientation:portrait){
   #bk{left:calc(10px + var(--sl));right:auto;top:calc(var(--st) + 186px);width:min(240px,64vw);max-height:calc(100vh - var(--st) - var(--sb) - 186px - 200px);overflow-y:auto;padding:8px 11px}
   #toast{top:auto;bottom:calc(var(--sb) + 170px)}
+  /* Netlify badge sits across the bottom in portrait: lift both clusters and
+     the speed cluster above it so nothing is covered. */
+  body.nlbadge #tch .g.l{bottom:calc(var(--sb) + 74px)}
+  body.nlbadge #spd{bottom:calc(var(--sb) + 142px)}
+  body.nlbadge #lim{bottom:calc(var(--sb) + 148px)}
+  body.nlbadge #sg{bottom:calc(var(--sb) + 220px)}
+  body.nlbadge #cc{bottom:calc(var(--sb) + 218px)}
 }
 @media (pointer:coarse) and (max-height:420px){
   #meter{top:calc(var(--st) + 136px);padding:6px 10px}
