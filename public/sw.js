@@ -1,6 +1,6 @@
 /* Offline shell for Bengaluru Taxi Simulator.
    Bump CACHE when shipping a new build so old assets are evicted. */
-const CACHE = 'bts-v3';
+const CACHE = 'bts-v4';
 const CORE = [
   '/',
   '/index.html',

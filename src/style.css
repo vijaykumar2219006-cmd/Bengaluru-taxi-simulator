@@ -105,3 +105,14 @@ html,body{height:100%;margin:0;overflow:hidden;background:#0d0c12;color:var(--in
   #lim{bottom:calc(var(--sb) + 88px);left:calc(50% - 104px);width:46px;height:46px;line-height:34px;font-size:17px}
   #spd{bottom:calc(var(--sb) + 82px)}
 }
+
+/* ---- phones: play in landscape ---- */
+#rot{position:fixed;inset:0;z-index:30;display:none;place-items:center;padding:24px;text-align:center;background:rgba(9,8,14,.95);backdrop-filter:blur(8px)}
+#rot.on{display:grid}
+.rot-card{max-width:300px}
+.rot-ico{width:74px;height:122px;margin:0 auto 20px;border:3px solid var(--y);border-radius:12px;position:relative;animation:rotp 1.8s ease-in-out infinite}
+.rot-ico:before{content:'';position:absolute;left:50%;top:7px;width:26px;height:3px;border-radius:2px;background:var(--y);transform:translateX(-50%)}
+.rot-card b{display:block;font-size:20px;color:var(--y);margin-bottom:6px}
+.rot-card p{font-size:13px;opacity:.8;margin:0 0 16px;line-height:1.5}
+#rotSkip{background:#ffffff1a;color:var(--ink);border:1px solid #ffffff33;border-radius:8px;padding:8px 14px;font:inherit;font-size:12px;cursor:pointer}
+@keyframes rotp{0%,20%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}

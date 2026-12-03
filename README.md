@@ -153,6 +153,8 @@ paved slabs (14 cm kerb) on both sides of every road:
 
 - Fares: base ₹60 + ₹22/km after the first 1.5 km, with surge multipliers and
   larger tips (₹25, or ₹45 on rush bookings)
+- Airport runs appear regularly — mostly drop-offs at Kempegowda Airport, with
+  the occasional airport pickup for a long ride back into the city
 - **Clean-drive bonus**: ₹50 for a 4.8★+ trip delivered on time
 - Passenger patience depends on pickup distance; bookings show distance and ETA
 - Fines: camera ₹150, rash driving ₹250, red light ₹60, pedestrian ₹100,
@@ -168,6 +170,9 @@ paved slabs (14 cm kerb) on both sides of every road:
   road-name chip under the left panel, speed cluster above the touch pads
 - Touch pads appear only on coarse-pointer devices and never block the gauges
 - Landscape phones use a short-screen layout with compact pads
+- On phones the game asks you to rotate to landscape and locks the orientation
+  where the browser allows it; **Continue in portrait** keeps the portrait
+  layout available
 - Checked for overlap at 320×568, 360×640, 390×844, 568×320, 640×360 and 844×390
 - Menu and profile scroll on short screens; `safe-area-inset` keeps controls
   clear of notches and home bars
