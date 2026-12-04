@@ -87,21 +87,15 @@
       <button id="b4" style="display:none" onclick="resumeGame()">Resume</button>
     </div>
 
-    <div class="sm sb">
-      Graphics
-      <button onclick="setQ(0)">Low</button>
-      <button onclick="setQ(1)">Medium</button>
-      <button onclick="setQ(2)">High</button>
-      &nbsp; Sound <button id="snd" onclick="toggleSnd()">On</button>
-      &nbsp; <button id="rc" onclick="resetCareer()">Reset career</button>
-    </div>
+    <div class="menu-prog" id="menuProg"></div>
 
-    <div class="sm sb">
-      Weather
-      <button class="wxbtn" data-wx="0" onclick="setWx(0)">Clear</button>
-      <button class="wxbtn" data-wx="1" onclick="setWx(1)">Rain</button>
-      <button class="wxbtn" data-wx="2" onclick="setWx(2)">Fog</button>
-      &nbsp; Time <button id="dnBtn" onclick="toggleNight()">Night</button>
+    <div class="sb settings">
+      <div class="setrow"><span>Volume</span><input id="vol" type="range" min="0" max="100" step="5" value="80" aria-label="Volume" oninput="setVol(this.value)"><b id="volVal">80</b></div>
+      <div class="setrow"><span>Steering</span><button data-steer="0" onclick="setSteer(0)">Comfort</button><button data-steer="1" onclick="setSteer(1)">Normal</button><button data-steer="2" onclick="setSteer(2)">Sharp</button></div>
+      <div class="setrow"><span>Graphics</span><button onclick="setQ(0)">Low</button><button onclick="setQ(1)">Medium</button><button onclick="setQ(2)">High</button></div>
+      <div class="setrow"><span>Sound</span><button id="snd" onclick="toggleSnd()">On</button><span>Vibration</span><button id="vib" onclick="toggleVib()">On</button></div>
+      <div class="setrow"><span>Weather</span><button class="wxbtn" data-wx="0" onclick="setWx(0)">Clear</button><button class="wxbtn" data-wx="1" onclick="setWx(1)">Rain</button><button class="wxbtn" data-wx="2" onclick="setWx(2)">Fog</button></div>
+      <div class="setrow"><span>Time</span><button id="dnBtn" onclick="toggleNight()">Night</button><button id="rc" onclick="resetCareer()">Reset career</button></div>
     </div>
 
     <p class="sm kbd-only" style="margin-top:14px;line-height:1.7">

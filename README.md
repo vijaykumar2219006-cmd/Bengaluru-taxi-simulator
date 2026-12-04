@@ -77,6 +77,10 @@ the top-left panel toggles the handbrake, **☰** opens the menu, **CAM** on the
 minimap cycles the six camera views, and the menu has Clear / Rain / Fog and
 day / night buttons.
 
+The menu also carries the settings: **volume**, **steering feel** (Comfort /
+Normal / Sharp), **vibration**, graphics quality and sound. Volume, steering,
+vibration, quality and mute are remembered per device.
+
 ---
 
 ## Project structure
@@ -113,9 +117,10 @@ src/
 | Medium | SMAA + shadows | ≤ 1.5 | 1024 |
 | High | bloom + SMAA | ≤ 2.0 | 2048 |
 
-Phones start at Medium and step down automatically if the frame rate drops.
-Buildings, traffic, trees and street furniture are instanced to keep draw calls
-low on integrated GPUs.
+Phones start at Medium and step down automatically if the frame rate drops; if
+the lowest tier is still slow, the render resolution is reduced in small steps
+before anything else. Buildings, traffic, trees and street furniture are
+instanced to keep draw calls low on integrated GPUs.
 
 ---
 
@@ -156,6 +161,11 @@ paved slabs (14 cm kerb) on both sides of every road:
 
 - Fares: base ₹60 + ₹22/km after the first 1.5 km, with surge multipliers and
   larger tips (₹25, or ₹45 on rush bookings)
+- **Priority bookings** pay 30% more but leave less time to reach the pickup
+- **Daily goal**: five completed trips in a day pay a ₹500 bonus, and the first
+  trip of the day pays an extra ₹100
+- **Streak**: consecutive days with at least one trip are tracked and shown on
+  the menu and profile
 - Airport runs appear regularly — mostly drop-offs at Kempegowda Airport, with
   the occasional airport pickup for a long ride back into the city
 - **Clean-drive bonus**: ₹50 for a 4.8★+ trip delivered on time
@@ -164,6 +174,20 @@ paved slabs (14 cm kerb) on both sides of every road:
   wreck ₹100, emergency fuel ₹80
 - Eight fuel stations across the map; refuelling costs ₹6/s
 - Ratings feed driver tiers: Rookie → Trusted → Pro → Elite
+
+---
+
+## Driving model
+
+- Throttle is smoothed, so the taxi pulls away progressively instead of snapping
+  to full power; releasing it coasts with engine braking
+- Brakes are progressive and stronger at low speed, and reverse is a separate
+  gear with its own steering behaviour
+- Steering is speed-sensitive with a grip-limited yaw rate; the menu's Comfort /
+  Normal / Sharp setting scales steering input
+- Rain reduces grip, adds power loss and wets the road surface; the handbrake
+  breaks traction for drifts
+- A soft headlight pool lights the road ahead at night or in rain
 
 ---
 
@@ -181,6 +205,9 @@ paved slabs (14 cm kerb) on both sides of every road:
 - **P** next to ☰ is a handbrake toggle; **CAM** on the minimap cycles the six
   camera views; weather (clear / rain / fog) and day / night are in the pause
   menu, so every keyboard control is reachable on a phone
+- **Vibration** on collisions, bookings and trip completion (switch it off in
+  the menu)
+- Steering feel can be set to Comfort / Normal / Sharp for different handsets
 - Toasts, rash-driving warnings and the trip summary use a compact phone layout,
   so they never cover the whole screen
 - On phones the game asks you to rotate to landscape and locks the orientation
@@ -259,5 +286,5 @@ All assets are CC0 from [Poly Haven](https://polyhaven.com):
 3. **Vehicles** — CC0 GLTF cars with baked LODs for the taxi and traffic
 4. **Lighting** — cascaded shadow maps, contact shadows, night light pollution
 5. **Physics** — Rapier + raycast suspension, tyre slip curves, weight transfer
-6. **Audio** — 3D positional engine, horn and city ambience
+6. **Audio** — 3D positional city ambience and engine load samples
 7. **Accessibility & input** — key remapping, gamepad support, colourblind-safe HUD
