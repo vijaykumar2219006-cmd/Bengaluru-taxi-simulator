@@ -73,8 +73,9 @@ npm run preview    # serves dist/ locally
 
 On touch devices, on-screen pads appear automatically: steering on the left,
 horn / brake / gas on the right, with the gas pedal enlarged. The **P** button in
-the top-left panel toggles the handbrake, **☰** opens the menu, and the menu has
-Clear / Rain / Fog and day / night buttons.
+the top-left panel toggles the handbrake, **☰** opens the menu, **CAM** on the
+minimap cycles the six camera views, and the menu has Clear / Rain / Fog and
+day / night buttons.
 
 ---
 
@@ -177,9 +178,11 @@ paved slabs (14 cm kerb) on both sides of every road:
   screens
 - A ☰ button in the stats panel opens the pause menu, and the trip summary is
   tap-to-dismiss on phones
-- **P** next to ☰ is a handbrake toggle; weather (clear / rain / fog) and
-  day / night are in the pause menu, so every keyboard control is reachable on
-  a phone
+- **P** next to ☰ is a handbrake toggle; **CAM** on the minimap cycles the six
+  camera views; weather (clear / rain / fog) and day / night are in the pause
+  menu, so every keyboard control is reachable on a phone
+- Toasts, rash-driving warnings and the trip summary use a compact phone layout,
+  so they never cover the whole screen
 - On phones the game asks you to rotate to landscape and locks the orientation
   where the browser allows it; **Continue in portrait** keeps the portrait
   layout available

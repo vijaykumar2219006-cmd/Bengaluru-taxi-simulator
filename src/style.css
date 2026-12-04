@@ -15,6 +15,8 @@ html,body{height:100%;margin:0;overflow:hidden;background:#0d0c12;color:var(--in
 #ar{left:50%;transform:translateX(-50%);top:calc(var(--st) + 62px);font-size:34px;color:var(--y);text-shadow:0 0 6px #000;display:none}
 #ad{left:50%;transform:translateX(-50%);top:calc(var(--st) + 100px);font-size:14px;text-shadow:0 0 4px #000;white-space:nowrap}
 #tr{right:calc(10px + var(--sr));top:calc(var(--st) + 10px);width:140px}
+#camBtn{display:none;position:absolute;top:13px;right:13px;z-index:3;width:40px;height:30px;padding:0;margin:0;border:1px solid #ffffff33;border-radius:8px;background:rgba(13,12,18,.82);color:var(--y);font:700 9px/1 "Trebuchet MS",Verdana,sans-serif;letter-spacing:.5px;cursor:pointer;pointer-events:auto}
+#camBtn:active{background:var(--y);color:#111}
 #tr canvas{display:block;border-radius:12px;border:2px solid var(--p)}
 #rn{margin-top:6px;font-size:12px;text-align:center;padding:5px}
 #bk{right:calc(10px + var(--sr));top:calc(var(--st) + 205px);width:215px;pointer-events:auto;display:none}
@@ -31,6 +33,12 @@ html,body{height:100%;margin:0;overflow:hidden;background:#0d0c12;color:var(--in
 .swr{display:flex;gap:6px;align-items:center;margin:6px 0;flex-wrap:wrap}.sw{width:26px;height:26px;border-radius:50%;border:2px solid #ffffff55;cursor:pointer}.gu{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
 #fmap{position:fixed;inset:0;display:none;z-index:8;background:#10131a;touch-action:none}#fmb{position:fixed;right:calc(12px + var(--sr));top:calc(var(--st) + 12px);z-index:9;display:none}#tr canvas{pointer-events:auto;cursor:pointer}.sb button{font-size:13px!important;padding:6px 10px!important;margin:2px!important}
 #vg{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.38) 100%)}#meter{left:10px;top:calc(var(--st) + 192px);width:176px;display:none}.mt{font-size:26px;color:var(--y);line-height:1.1}#sum,#hist{position:fixed;left:50%;transform:translateX(-50%);top:16%;width:min(340px,88vw);display:none;z-index:5}#hist{max-height:60vh;overflow:auto}.tot{font-size:26px;color:var(--y);margin-top:4px}.stars{font-size:22px;color:var(--y);letter-spacing:2px;margin-top:6px}#sg{left:50%;transform:translateX(-50%);bottom:calc(var(--sb) + 118px);font-size:13px;padding:5px 12px}#sg i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:8px;vertical-align:-2px}
+.sumhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sumhead .tot{margin:0}
+.sumcost{display:flex;flex-wrap:wrap;gap:2px 10px}
+.sumcost span{white-space:nowrap}
+.sumrate{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sumtap{margin-top:4px;opacity:.65}
 #toast{position:fixed;z-index:7;left:50%;transform:translateX(-50%);top:22%;background:var(--pn);padding:10px 16px;border-radius:12px;font-size:16px;opacity:0;transition:opacity .25s;text-align:center;max-width:80vw}
 #dash{position:fixed;left:0;right:0;bottom:0;height:24%;background:linear-gradient(#0000,#0b0b0f 45%);display:none;pointer-events:none}
 #whl{position:absolute;width:150px;height:150px;border:13px solid #1b1c22;border-radius:50%;left:calc(50% + 30px);bottom:-70px;box-sizing:border-box}
@@ -135,11 +143,20 @@ body.nlbadge #tch .g.r{bottom:calc(var(--sb) + 74px)}
 #hbBtn:after{content:'';position:absolute;inset:-8px}
 #hbBtn.on{background:#ef4444;color:#fff}
 @media (pointer:coarse){
-  #pauseBtn,#hbBtn{display:block}
+  #pauseBtn,#hbBtn,#camBtn{display:block}
   #tl .tlhead #wal{font-size:18px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .mobile-only{display:block}
   .kbd-only{display:none}
-  #toast{top:auto;bottom:calc(var(--sb) + 210px)}
+  #toast{top:auto;bottom:calc(var(--sb) + 210px);width:max-content;max-width:min(300px,86vw);font-size:13px;line-height:1.35;padding:7px 12px}
+  #warn{width:max-content;max-width:min(300px,88vw);font-size:14px;line-height:1.35;padding:7px 12px;top:22%}
+  #sum{width:min(300px,86vw);padding:8px 11px;font-size:11.5px;line-height:1.35}
+  #sum>b{font-size:13px;color:var(--y)}
+  #sum .bq{margin-top:4px;padding-top:4px}
+  #sum .sumcost{font-size:10.5px;gap:1px 8px}
+  #sum .sumrate{gap:6px}
+  #sum .tot{font-size:19px;margin-top:2px}
+  #sum .stars{font-size:15px;letter-spacing:1px;margin-top:2px}
+  #sum .sm{font-size:10px;line-height:1.4}
   #bk{box-sizing:border-box;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;z-index:4}
   #bk>b{display:block;font-size:12px;color:var(--y);margin-bottom:2px}
   #bk .bkfoot,#bk .bkmeta,#bk .bkname,#bk .bkk{display:none}
@@ -156,6 +173,7 @@ body.nlbadge #tch .g.r{bottom:calc(var(--sb) + 74px)}
 @media (pointer:coarse) and (orientation:portrait){
   #bk{left:calc(10px + var(--sl));right:auto;top:calc(var(--st) + 186px);width:min(240px,64vw);max-height:calc(100vh - var(--st) - var(--sb) - 186px - 200px);overflow-y:auto;padding:8px 11px}
   #toast{top:auto;bottom:calc(var(--sb) + 170px)}
+  #sum{top:calc(var(--st) + 178px)}
   /* Netlify badge sits across the bottom in portrait: lift both clusters and
      the speed cluster above it so nothing is covered. */
   body.nlbadge #tch .g.l{bottom:calc(var(--sb) + 74px)}

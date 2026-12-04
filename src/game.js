@@ -902,8 +902,8 @@ function arrive(){au();
   if(!dm&&!trip.jerk&&trip.spd<3&&!trip.viol)notes.push('Smooth, safe drive');if(dm)notes.push('Car damage');if(trip.jerk)notes.push(trip.jerk+' harsh moves');if(trip.spd>=3)notes.push('Speeding '+Math.round(trip.spd)+'s');if(trip.viol)notes.push('Red light jumped');if(late)notes.push('Arrived late');
   const km=(trip.dist*.002).toFixed(1),sr=Math.round(rt);wallet+=fare;tN++;tSum+=rt;chk(rt,trip);hist.push({f:trip.f[0],t:trip.t[0],km,fare,rt,note:notes[0]});if(hist.length>8)hist.shift();
   tone(988,.1,'square',.06);setTimeout(()=>tone(1319,.3,'square',.06),100);startAlight(trip.t);
-  const s=$('sum');s.innerHTML='<b>Trip complete</b><div>'+trip.f[0]+' → '+trip.t[0]+'</div><div class="sm">'+trip.name+' · '+km+' km</div><div class="bq">Meter ₹'+meter+(trip.surge>1?' (⚡'+trip.surge+'× surge)':'')+'<br>Tip ₹'+tip+(bonus?'<br>Clean drive +₹'+bonus:'')+(dp?'<br>Damage −₹'+dp:'')+'<div class="tot">₹'+fare+'</div></div><div class="stars">'+'★'.repeat(sr)+'☆'.repeat(5-sr)+'</div><div class="sm">'+notes.join(' · ')+'</div><div class="sm" style="margin-top:8px;opacity:.65">Tap to continue</div>';
-  s.style.display='block';if(isMobile)$('bk').style.display='none';clearTimeout(sumT);sumT=setTimeout(hideSum,9000);
+  const s=$('sum');s.innerHTML='<div class="sumhead"><b>Trip complete</b><div class="tot">₹'+fare+'</div></div><div class="sumroute">'+trip.f[0]+' → '+trip.t[0]+'</div><div class="sm">'+trip.name+' · '+km+' km</div><div class="bq sumcost"><span>Meter ₹'+meter+(trip.surge>1?' (⚡'+trip.surge+'× surge)':'')+'</span><span>Tip ₹'+tip+'</span>'+(bonus?'<span>Clean drive +₹'+bonus+'</span>':'')+(dp?'<span>Damage −₹'+dp+'</span>':'')+'</div><div class="sumrate"><div class="stars">'+'★'.repeat(sr)+'☆'.repeat(5-sr)+'</div><div class="sm">'+notes.join(' · ')+'</div></div><div class="sm sumtap">Tap to continue</div>';
+  s.style.display='block';if(isMobile)$('bk').style.display='none';clearTimeout(sumT);sumT=setTimeout(hideSum,isMobile?6500:9000);
   trip=null;RT=null;setRoute(null);save();genBook()}}
 function hideSum(){const s=$('sum');if(s)s.style.display='none';clearTimeout(sumT);if(mode===2&&!trip&&!menu)$('bk').style.display='block'}
 function toggleHist(){const h=$('hist');if(h.style.display==='block'){h.style.display='none';return}
@@ -959,6 +959,7 @@ addEventListener('keyup',e=>{K[e.code]=0;if(e.code==='KeyH')hornStop()});
 document.querySelectorAll('#tch b').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.preventDefault();au();if(k)T[k]=1;else hornStart()});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>{if(k)T[k]=0;else hornStop()}))});
 {const pb=$('pauseBtn');if(pb)pb.onclick=()=>{au();openMenu()}}
 {const hb=$('hbBtn');if(hb)hb.onclick=()=>{au();toggleHB()}}
+{const cb=$('camBtn');if(cb)cb.onclick=()=>{au();setCam((cm+1)%6)}}
 {const sm=$('sum');if(sm)sm.onclick=()=>hideSum()}
 /* ---------- landscape play on phones ---------- */
 let rotSkip=0,rotBlock=0;
