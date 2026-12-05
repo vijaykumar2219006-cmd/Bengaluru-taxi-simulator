@@ -142,6 +142,30 @@ paved slabs (14 cm kerb) on both sides of every road:
 
 ---
 
+## World & map
+
+The map is a half-scale, stylised Bengaluru laid out around MG Road / Brigade
+Road (x runs east, z runs south):
+
+- **Central grid** — MG Road, Brigade Road, Residency Road, Kasturba Road,
+  Cubbon Park, Richmond Road, Commercial Street and Hosur Road.
+- **West** — Kempegowda Road to Majestic, then Avenue Road to KR Market.
+- **South** — Hosur Road through Koramangala to Silk Board.
+- **East** — Old Madras Road through Indiranagar to Baiyappanahalli.
+- **North** — Bellary Road through **Hebbal** and **Yelahanka** to Kempegowda
+  Airport; the **Outer Ring Road** links Hebbal to Baiyappanahalli.
+- Hebbal and Yelahanka are bookable landmarks directly on the airport run and
+  are connected to both Majestic and Baiyappanahalli.
+- Street frontage is generated along every road, with extra set-back blocks
+  filling the Majestic, Hebbal, Yelahanka and airport corridors so the city
+  reads continuously. Infill blocks keep at least 6 m clear of the footpath
+  edge, and the airport has a signed terminal, forecourt, taxi rank, control
+  tower, apron and runway.
+- Traffic cruises at 30–75 km/h depending on the vehicle and road width, gives
+  way at junctions, and pulls around stopped vehicles instead of crawling.
+
+---
+
 ## Start screen, profiles & saving
 
 - The game opens directly on the menu — no splash screen, login or landing page.
