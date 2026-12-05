@@ -5,7 +5,7 @@ import { loadPBRSet, loadHDR } from './assets.js';
 const CT=c=>{const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t};
 const P=1,B=248,$=id=>document.getElementById(id),rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
 const PL=[['Vidhana Soudha',-690,-343],['Cubbon Park Gate',-478,-230],['MG Road Metro',-330,-32],['Brigade Road Shops',-20,110],['UB City',-390,140],['Commercial Street',10,-350],['Shivajinagar Bus Stand',-10,-440],['Ulsoor Lake',600,-190],['Trinity Metro',570,95],['Richmond Circle',-300,560],['Church Street',100,-130],['Hosur Road',560,565],['Majestic Bus Stand',-1900,-95],['KR Market',-1620,560],['Indiranagar 100 Ft Rd',1790,188],['Koramangala',1010,2224],['Silk Board',900,3050],['Kempegowda Airport',1120,-3480],['Anand Rao Circle',-1180,-295],['Baiyappanahalli',2030,172],['Hebbal Flyover',140,-1400],['Yelahanka',520,-2600]];
-const FU=[[-210,200],[300,700],[1600,195],[900,1700],[1855,188],[950,2218],[-1937,-77],[1120,-3340]];
+const FU=[[-210,200],[300,700],[1600,195],[900,1700],[950,2218],[-1937,-77],[1120,-3340]];
 /* ---------- audio ---------- */
 const pref=(k,d)=>{try{const v=parseInt(localStorage.getItem(k));return isNaN(v)?d:v}catch(e){return d}};
 let AC,MASTER=null,NB=null,SCR=null,VOL=Math.max(0,Math.min(100,pref('bts_vol',80))),MUTE=pref('bts_mute',0)?1:0;
@@ -87,7 +87,7 @@ const sg=(nd,ph)=>{const t=(clk+nd.off)%CYC;if(ph===0)return t<11?'g':t<13?'y':'
 const redLeft=(nd,ph)=>{const t=(clk+nd.off)%CYC;if(sg(nd,ph)!=='r')return 0;return ph===0?CYC-t:(t<15?15-t:CYC-t+15)};
 /* ground, park, lake */
 bx(16000,.1,16000,M('#5d6b4a'),0,-.2,0);bx(4400,.1,7600,M('#77746a'),100,-.1,-150);
-{const f=(r,x,z,c)=>{const m=new THREE.Mesh(new THREE.CircleGeometry(r,40),M(c));m.rotation.x=-Math.PI/2;m.position.set(x,.05,z);sc.add(m)};f(200,-720,-120,'#4f8a3f');f(150,800,-300,'#3a6ea5');f(100,330,-1470,'#3a6ea5');f(80,700,-2720,'#3a6ea5')}
+{const f=(r,x,z,c)=>{const m=new THREE.Mesh(new THREE.CircleGeometry(r,40),M(c));m.rotation.x=-Math.PI/2;m.position.set(x,.05,z);sc.add(m)};f(200,-720,-120,'#4f8a3f');f(150,800,-300,'#3a6ea5');f(70,330,-1470,'#3a6ea5');f(72,700,-2720,'#3a6ea5')}
 /* road surfaces */
 const ROADM=[],NMAT=[],NMX=(c,k)=>{const m=M(c);m.userData.k=k;NMAT.push(m);return m};
 function ctex(draw,w,h){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=CT(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return t}
@@ -218,7 +218,7 @@ SIGS.forEach(nd=>addSeg(nd.x,nd.z,nd.x,nd.z,nd.R-1,nd.eds[0].e));
   let ar=0;for(let i=0;i<h.length;i++){const a=h[i],b=h[(i+1)%h.length];ar+=a[0]*b[1]-b[0]*a[1]}
   if(ar<0)h.reverse();
   const b0=vi;
-  h.forEach(p=>{pos.push(p[0],.055,p[1]);uv.push(p[0]*.18,p[1]*.18);vi++});
+  h.forEach(p=>{pos.push(p[0],.045,p[1]);uv.push(p[0]*.18,p[1]*.18);vi++});
   for(let i=1;i<h.length-1;i++)idx.push(b0,b0+i,b0+i+1);
  });
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
@@ -383,17 +383,21 @@ BL.forEach((arr,l)=>{const ry=[1,2,4][l],sm=new THREE.MeshLambertMaterial({map:t
    if(POL.length){const m=new THREE.InstancedMesh(new THREE.CylinderGeometry(.06,.06,1.2,6),M('#555555'),POL.length);m.frustumCulled=false;const d=new THREE.Object3D();
     POL.forEach((a,i)=>{d.position.set(a[0],a[1],a[2]);d.rotation.y=a[3];d.updateMatrix();m.setMatrixAt(i,d.matrix)});m.count=POL.length;sc.add(m)}}}}
 /* trees: low-poly broadleaf species with lumpy canopies */
-let TRN=0;
+let TRN=0,TREEQ=[];
 {const TS=[],sp=()=>{const r=Math.random();return r<.4?0:r<.7?1:r<.85?2:3};
  EDG.forEach(e=>{for(let s=10;s<e.len-10;s+=rnd(16,26)){if(s<e.na.R+3||e.len-s<e.nb.R+3)continue;const q=at(e,s);[1,-1].forEach(sd=>{if(Math.random()>.5*e.dens+.1)return;const off=e.w/2+2.4,x=q[0]+q[3]*sd*off,z=q[1]-q[2]*sd*off;if(near(x,z)[0]<.8||inZ(x,z,0))return;TS.push([x,z,rnd(.8,1.3),sp()])})}});
  for(let k=0;k<150;k++){const a=rnd(0,6.28),r=Math.sqrt(Math.random())*190;TS.push([-720+Math.cos(a)*r,-120+Math.sin(a)*r,rnd(1,1.7),Math.random()<.7?0:1])}
  /* landscaped ring around the Ambedkar Veedhi landmark */
  for(let k=0;k<14;k++){const a=k/14*6.28;TS.push([-640+Math.cos(a)*rnd(30,44),-272+Math.sin(a)*rnd(30,44),rnd(.9,1.4),sp()])}
  /* lakeside planting at Hebbal and Yelahanka */
- for(let k=0;k<30;k++){const a=rnd(0,6.28),r=rnd(104,132);TS.push([330+Math.cos(a)*r,-1470+Math.sin(a)*r,rnd(.9,1.4),sp()])}
- for(let k=0;k<22;k++){const a=rnd(0,6.28),r=rnd(84,108);TS.push([700+Math.cos(a)*r,-2720+Math.sin(a)*r,rnd(.9,1.4),sp()])}
+ for(let k=0;k<30;k++){const a=rnd(0,6.28),r=rnd(76,90);TS.push([330+Math.cos(a)*r,-1470+Math.sin(a)*r,rnd(.9,1.4),sp()])}
+ for(let k=0;k<22;k++){const a=rnd(0,6.28),r=rnd(78,90);TS.push([700+Math.cos(a)*r,-2720+Math.sin(a)*r,rnd(.9,1.4),sp()])}
  /* backdrop belt from behind the building rows */
- BT.forEach(([x,z,s])=>TS.push([x,z,s,sp()]));TRN=TS.length;
+ BT.forEach(([x,z,s])=>TS.push([x,z,s,sp()]));
+ /* circular planting (park clusters, lakeside rings) is placed by radius and can
+    clip a road; drop any tree whose trunk would stand on the carriageway */
+ for(let i=TS.length-1;i>=0;i--){if(near(TS[i][0],TS[i][1])[0]<1.8)TS.splice(i,1)}
+ TRN=TS.length;TREEQ=TS;
  const PAL=[['#2f7d3a','#3e8f45','#2a6b34','#4a9a3f'],['#3b8a3e','#56a14a','#2f6f35','#6aa84f'],['#2b6a3a','#357a43','#2a5f33'],['#d9452b','#e8672f','#3b8a3e','#e3b92b','#e86da0']],tr=[];
  TS.forEach(([x,z,s,k])=>{const h=(k===2?4.6:3.4)*s;tr.push([x,z,s,h,k]);
   });
@@ -844,8 +848,9 @@ function sigAhead(){const fx=Math.sin(pl.h),fz=Math.cos(pl.h);let best=null,bd=9
  for(const nd of SIGS){const dx=nd.x-pl.x,dz=nd.z-pl.z,d=Math.hypot(dx,dz);if(d<bd&&d>2&&dx*fx+dz*fz>d*.75){let bo=null,bv=-2;for(const o of nd.eds){const v=-(o.out[0]*fx+o.out[1]*fz);if(v>bv){bv=v;bo=o}}if(bv>.6){bd=d;best={nd,o:bo,d}}}}return best}
 function sigHud(){const s=sigAhead(),el=$('sg');if(!s){el.style.display='none';return}const st=sg(s.nd,s.o.ph);el.style.display='block';el.innerHTML='<i style="background:'+(st==='g'?'#22d36a':st==='y'?'#ffb020':'#ff2a2a')+'"></i>Signal '+Math.round(s.d)+' m \u00b7 '+Math.ceil(sigLeft(s.nd,s.o.ph))+' s'}
 /* ---------- markers ---------- */
-function mkMark(c){const g=new THREE.Group(),m=new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.35,side:THREE.DoubleSide,depthWrite:false});
- const b=new THREE.Mesh(new THREE.CylinderGeometry(4,4,60,24,1,true),m);b.position.y=30;const r=new THREE.Mesh(new THREE.RingGeometry(8,9.5,32),m);r.rotation.x=-Math.PI/2;r.position.y=.12;g.add(b,r);sc.add(g);return g}
+function mkMark(c){const g=new THREE.Group(),m=new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.11,side:THREE.DoubleSide,depthWrite:false});
+ const d=new THREE.Mesh(new THREE.CircleGeometry(4.2,32),m);d.rotation.x=-Math.PI/2;d.position.y=.16;
+ const b=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,.9,8),m);b.position.y=.45;g.add(d,b);sc.add(g);return g}
 const mk=mkBay();mk.visible=false;FU.forEach(f=>{const m=mkMark('#38bdf8');m.position.set(f[0]*P,0,f[1]*P)});
 /* ---------- state ---------- */
 let mode=0,wallet=0,fuel=100,hp=100,night=0,cam1=0,cm=0,hitCD=0,trip=null,book=[],bkT=0,tN=0,tSum=0,toastT=0,menu=1,shake=0,dwell=0,svc=0,saveT=0,last=performance.now(),hist=[],indT=0;
@@ -1283,7 +1288,7 @@ Object.assign(window,{setQ,toggleSnd,resetCareer,resumeGame,fmz,fmFit,drawFM,tog
 syncWx();setVol(VOL);setSteer(Math.max(0,STEERS.indexOf(STEER)),1);{const vb=$('vib');if(vb)vb.textContent=VIB?'On':'Off'}
 /* dev-only inspection hook for automated QA — dead code in production builds */
 if(import.meta.env.DEV){
- window.__qa={get pl(){return pl},get trip(){return trip},get book(){return book},get PXm(){return PXm},get mode(){return mode},get hist(){return hist},get wallet(){return wallet},get tN(){return tN},get hb(){return hbOn},get wx(){return wx},get night(){return night},get day(){return DAY},get streak(){return STREAK},get hl(){return hlPool.material.opacity},get ai(){return AI},get edges(){return EDG},get nodes(){return NODES},get buildings(){return BL},get trees(){return TRN},get backdrop(){return BT},route,acc,genBook,arrive,tgt,pinfo,start,toggleHB,setWx,setNight,tick,K};
+ window.__qa={get pl(){return pl},get trip(){return trip},get book(){return book},get PXm(){return PXm},get mode(){return mode},get hist(){return hist},get wallet(){return wallet},get tN(){return tN},get hb(){return hbOn},get wx(){return wx},get night(){return night},get day(){return DAY},get streak(){return STREAK},get hl(){return hlPool.material.opacity},get ai(){return AI},get edges(){return EDG},get nodes(){return NODES},get buildings(){return BL},get trees(){return TRN},get treePts(){return TREEQ},get backdrop(){return BT},route,acc,genBook,arrive,tgt,pinfo,start,toggleHB,setWx,setNight,tick,K};
 }
 /* ---------- phase 2: PBR ground textures + HDR reflections ---------- */
 (async()=>{
