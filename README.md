@@ -136,7 +136,9 @@ paved slabs (14 cm kerb) on both sides of every road:
   point where they meet**, so a fill can never cross the asphalt or leave a gap,
   even where two roads meet at a shallow angle.
 - The junction mouth is covered by the **convex hull of the approach road ends**
-  instead of a large road-coloured disc.
+  instead of a large road-coloured disc, and the same patch is generated for
+  **every joint** — including two-road corners and width changes — so bends no
+  longer leave a wedge of bare ground between ribbons.
 - Lane dashes, stop bars and zebra stripes use matte paint, so they read as paint
   rather than glowing white lines.
 
@@ -161,8 +163,18 @@ Road (x runs east, z runs south):
   reads continuously. Infill blocks keep at least 6 m clear of the footpath
   edge, and the airport has a signed terminal, forecourt, taxi rank, control
   tower, apron and runway.
+- A **backdrop tree belt** plants canopy behind the frontage and fills the open
+  lots between set-back blocks, so gaps between buildings do not reveal bare
+  ground.
+- **UB City** is a granite-and-glass retail podium with three stepped towers,
+  lit crowns and a canopied entrance on Vittal Mallya Road. A sandstone-and-glass
+  government office anchors the Ambedkar Veedhi / Kempegowda Road corner beside
+  the Vidhana Soudha lawns.
 - Traffic cruises at 30–75 km/h depending on the vehicle and road width, gives
-  way at junctions, and pulls around stopped vehicles instead of crawling.
+  way at junctions, and pulls around stopped vehicles instead of crawling. Each
+  car picks its next edge on approach, brakes for the angle (sharp turns slow to
+  ~22 km/h, gentle merges keep ~43 km/h) and follows a capped yaw rate through
+  the junction instead of pivoting in place.
 
 ---
 
