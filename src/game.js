@@ -106,7 +106,6 @@ MAT_SW.userData.k='#7a7a84';ROADM.push(MAT_SW);NMAT.push(MAT_SW);
    junction radius used to cut 30 m+ out of every footpath and left the corner
    fills bridging straight across the junction). */
 function endClip(nd,o,sd,eLen){
- if(nd.eds.length<3)return 1.5;
  const d=o.out,n=[-d[1]*sd,d[0]*sd],t0=o.w/2+.02,t1=o.w/2+3.4;
  let best=1.5;
  for(const q of nd.eds){
@@ -149,7 +148,12 @@ function endClip(nd,o,sd,eLen){
  const tri=(a,b,c)=>{let u=b,v=c;const cr=(u[0]-a[0])*(v[1]-a[1])-(u[1]-a[1])*(v[0]-a[0]);if(cr<0){const t=u;u=v;v=t}
   const A=[a[0],.2005,a[1],a[0]*.294,a[1]*.143],B=[u[0],.2005,u[1],u[0]*.294,u[1]*.143],C=[v[0],.2005,v[1],v[0]*.294,v[1]*.143];
   pos.push(A[0],A[1],A[2],B[0],B[1],B[2],C[0],C[1],C[2]);uv.push(A[3],A[4],B[3],B[4],C[3],C[4]);idx.push(vi,vi+1,vi+2);vi+=3};
- const poly=P=>{const V=P.map(p=>new THREE.Vector2(p[0],p[1]));THREE.ShapeUtils.triangulateShape(V,[]).forEach(f=>tri(P[f[0]],P[f[1]],P[f[2]]))};
+ const poly=P=>{const V=P.map(p=>new THREE.Vector2(p[0],p[1]));THREE.ShapeUtils.triangulateShape(V,[]).forEach(f=>{
+  const a=P[f[0]],b=P[f[1]],c=P[f[2]];
+  /* a shallow-angled pair can meet far from the node and drag the corner fill
+     across the carriageway; never lay footpath over asphalt */
+  if(near((a[0]+b[0]+c[0])/3,(a[1]+b[1]+c[1])/3)[0]<.15)return;
+  tri(a,b,c)})};
  Object.values(NODES).forEach(nd=>{
   if(nd.eds.length<2)return;
   const E=nd.eds.map(o=>{const d=o.out;return{o,d,L:[-d[1],d[0]],w:o.w,a:Math.atan2(d[0],d[1])}}).sort((p,q)=>p.a-q.a);
@@ -166,7 +170,10 @@ function endClip(nd,o,sd,eLen){
      const a0=nd.x+A.L[0]*sa*(A.w/2+.02),a1=nd.z+A.L[1]*sa*(A.w/2+.02);
      const b0=nd.x+B.L[0]*sb*(B.w/2+.02),b1=nd.z+B.L[1]*sb*(B.w/2+.02);
      const t=((b0-a0)*B.d[1]-(b1-a1)*B.d[0])/den;
-     P.push([a0+A.d[0]*t,a1+A.d[1]*t]);
+     /* a negative t means the kerbs diverge rather than meet: there is no
+        apex, so leave the quad open instead of dragging a point back across
+        the carriageway */
+     if(t>0&&t<70)P.push([a0+A.d[0]*t,a1+A.d[1]*t]);
     }
    }
    const Q=[];for(const p of P){const l=Q[Q.length-1];if(!l||Math.hypot(l[0]-p[0],l[1]-p[1])>.05)Q.push(p)}
@@ -698,12 +705,6 @@ function mkTaxi(){
  const hl=new THREE.SpotLight(0xfff1c8,0,90,.55,.5);hl.decay=0;hl.penumbra=.6;hl.position.set(0,1,2.5);hl.target.position.set(0,.5,24);g.add(hl,hl.target);
  sc.add(g);return{g,body,ext,int,paint:W,wh,yw,hl,sw:swi,pax,wip}}
 const tx=mkTaxi(),pl={x:-10,z:70,h:-.1,v:0,vl:0,st:0,r:2.1,gear:1,rpm:900,ay:0,thr:0};tx.paint.envMapIntensity=1.35;
-/* headlight pool cast on the road: one additive plane, only lit at night or in rain */
-const HLC=document.createElement('canvas');HLC.width=128;HLC.height=256;
-{const g=HLC.getContext('2d'),gr=g.createRadialGradient(64,96,6,64,120,110);gr.addColorStop(0,'rgba(255,244,205,.95)');gr.addColorStop(.45,'rgba(255,238,180,.4)');gr.addColorStop(1,'rgba(255,238,180,0)');g.fillStyle=gr;g.fillRect(0,0,128,256)}
-const hlPool=new THREE.Mesh(new THREE.PlaneGeometry(10,20),new THREE.MeshBasicMaterial({map:CT(HLC),transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending,fog:false,side:THREE.DoubleSide}));
-hlPool.rotation.x=-Math.PI/2;hlPool.position.y=.06;hlPool.renderOrder=2;
-const hlPoolG=new THREE.Group();hlPoolG.add(hlPool);sc.add(hlPoolG);
 tx.g.traverse(o=>{if(o.isMesh)o.castShadow=o.receiveShadow=true});
 /* ---------- traffic ---------- */
 const AI=[];
@@ -1182,6 +1183,20 @@ function openMenu(){menu=1;$('b4').style.display=mode?'inline-block':'none';if(m
 function start(m){menu=0;mode=m;trip=null;au();$('menu').style.display='none';$('bk').style.display='none';if(m===2){genBook();$('bk').style.display='block'}if(m===2){if(!isMobile)toast('Taxi Career: accept a booking (keys 1-3)')}else toast('Free Drive: explore the district');rotUpdate()}
 const _start=(m)=>{enterGame();start(m);lockLandscape()};
 $('b1').onclick=()=>_start(1);$('b2').onclick=()=>_start(2);$('b3').onclick=()=>{if(!curUser){curUser='Guest';try{localStorage.setItem('bts_session',curUser)}catch(e){}loadProfile()}enterGame();openGarage()};$('ccb').addEventListener('pointerdown',e=>{e.preventDefault();au();toggleCruise()});
+/* ---------- preview / showcase page ---------- */
+{const PV=$('pv');
+ const openPreview=()=>{if(!PV)return;PV.classList.remove('off');PV.scrollTop=0;const m=$('menu');if(m)m.style.display='none'};
+ const closePreview=(show)=>{if(PV)PV.classList.add('off');try{sessionStorage.setItem('bts_pv_seen','1')}catch(e){};if(show)showMenu()};
+ if(PV){
+  const play=()=>closePreview(true);
+  ['pvPlay','pvPlay2','pvClose'].forEach(id=>{const b=$(id);if(b)b.onclick=play});
+  const pf=$('pvFree');if(pf)pf.onclick=()=>{closePreview(false);_start(1)};
+  const pb=$('pvBtn');if(pb)pb.onclick=openPreview;
+  let seen=false;try{seen=sessionStorage.getItem('bts_pv_seen')==='1'}catch(e){}
+  if(seen)PV.classList.add('off');
+  addEventListener('keydown',e=>{if(e.code==='Escape'&&!PV.classList.contains('off')){e.preventDefault();play()}});
+ }
+}
 const GS=[8,14,21,29,38],GA=[7.5,6.2,4.8,3.6,2.8],SU={p:0,pv:0,r:0,rv:0,y:0,yv:0,bump:0};let CH=0,EN;
 function engSnd(thr,sl){if(!AC)return;if(!EN){try{const o=AC.createOscillator(),f=AC.createBiquadFilter(),g=AC.createGain(),s=AC.createOscillator(),sg=AC.createGain();o.type='sawtooth';f.type='lowpass';f.frequency.value=500;g.gain.value=0;o.connect(f);f.connect(g);g.connect(AOUT());o.start();s.type='square';s.frequency.value=780;sg.gain.value=0;s.connect(sg);sg.connect(AOUT());s.start();EN={o,f,g,s,sg}}catch(e){return}}
  const t=AC.currentTime;EN.o.frequency.setTargetAtTime(pl.rpm/30,t,.05);EN.f.frequency.setTargetAtTime(350+pl.rpm*.12,t,.05);EN.g.gain.setTargetAtTime(menu?0:.03+.05*thr,t,.08);EN.sg.gain.setTargetAtTime(menu?0:sl,t,.05)}
@@ -1266,7 +1281,7 @@ function render(dt){
  const bl=Math.floor(performance.now()/380)%2;TLm.color.set(pl.brk?'#ff2a2a':'#7a1010');RVm.color.set(pl.v<-.3?'#ffffff':'#4a4a4a');
  INL.color.set(IND[0]&&bl?'#ffa200':'#4a3000');INR.color.set(IND[1]&&bl?'#ffa200':'#4a3000');tx.pax.visible=!!(trip&&trip.stage);if(cam1)drawCl(bl);
  const fx=Math.sin(pl.h),fz=Math.cos(pl.h);
- hlPoolG.position.set(pl.x+fx*8,0,pl.z+fz*8);hlPoolG.rotation.y=pl.h;hlPool.material.opacity=night?.5:(wx===1?.16:0);
+ 
  cam.up.set(0,1,0);
  if(cm===0){let tg=pl.h;if(Math.hypot(pl.v,pl.vl)>4&&pl.v>=0)tg=Math.atan2(Math.sin(pl.h)*pl.v+Math.cos(pl.h)*pl.vl,Math.cos(pl.h)*pl.v-Math.sin(pl.h)*pl.vl);let d2=tg-CH;d2=Math.atan2(Math.sin(d2),Math.cos(d2));CH+=d2*Math.min(1,dt*2.5);
   const dist=9+Math.abs(pl.v)*.1;cam.position.lerp(new THREE.Vector3(pl.x-Math.sin(CH)*dist,4.4+Math.min(Math.abs(pl.v)*.05,1.4),pl.z-Math.cos(CH)*dist),Math.min(1,dt*7));cam.lookAt(pl.x+fx*5,1.6,pl.z+fz*5)}
@@ -1288,7 +1303,7 @@ Object.assign(window,{setQ,toggleSnd,resetCareer,resumeGame,fmz,fmFit,drawFM,tog
 syncWx();setVol(VOL);setSteer(Math.max(0,STEERS.indexOf(STEER)),1);{const vb=$('vib');if(vb)vb.textContent=VIB?'On':'Off'}
 /* dev-only inspection hook for automated QA — dead code in production builds */
 if(import.meta.env.DEV){
- window.__qa={get pl(){return pl},get trip(){return trip},get book(){return book},get PXm(){return PXm},get mode(){return mode},get hist(){return hist},get wallet(){return wallet},get tN(){return tN},get hb(){return hbOn},get wx(){return wx},get night(){return night},get day(){return DAY},get streak(){return STREAK},get hl(){return hlPool.material.opacity},get ai(){return AI},get edges(){return EDG},get nodes(){return NODES},get buildings(){return BL},get trees(){return TRN},get treePts(){return TREEQ},get backdrop(){return BT},route,acc,genBook,arrive,tgt,pinfo,start,toggleHB,setWx,setNight,tick,K};
+ window.__qa={get pl(){return pl},get trip(){return trip},get book(){return book},get PXm(){return PXm},get mode(){return mode},get hist(){return hist},get wallet(){return wallet},get tN(){return tN},get hb(){return hbOn},get wx(){return wx},get night(){return night},get day(){return DAY},get streak(){return STREAK},get ai(){return AI},get edges(){return EDG},get nodes(){return NODES},get buildings(){return BL},get trees(){return TRN},get treePts(){return TREEQ},get backdrop(){return BT},route,acc,genBook,arrive,tgt,pinfo,start,toggleHB,setWx,setNight,tick,K};
 }
 /* ---------- phase 2: PBR ground textures + HDR reflections ---------- */
 (async()=>{

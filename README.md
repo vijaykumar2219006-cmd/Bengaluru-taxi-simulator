@@ -180,7 +180,10 @@ Road (x runs east, z runs south):
 
 ## Start screen, profiles & saving
 
-- The game opens directly on the menu — no splash screen, login or landing page.
+- A first visit opens on a short **Preview** page (game name, taxi artwork,
+  what's inside, landmarks) with **Play now**, **Free drive** and **Skip to
+  menu**; after that the game opens directly on the menu. The menu's **Preview**
+  button reopens it. No login or account is involved.
 - Progress is stored locally per browser (`bts_u_<name>`, or `bts_guest`); no
   account or server is involved. A legacy `bts` save is migrated automatically.
 - The **Profile** page shows avatar, tier, rating, trips, wallet, odometer,
@@ -223,7 +226,8 @@ Road (x runs east, z runs south):
   Normal / Sharp setting scales steering input
 - Rain reduces grip, adds power loss and wets the road surface; the handbrake
   breaks traction for drifts
-- A soft headlight pool lights the road ahead at night or in rain
+- Headlights are the lamp housings and beam glow only; no projected pool plane
+  is drawn on the road
 
 ---
 
