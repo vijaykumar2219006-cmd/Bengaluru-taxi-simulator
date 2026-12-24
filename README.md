@@ -180,10 +180,12 @@ Road (x runs east, z runs south):
 
 ## Start screen, profiles & saving
 
-- A first visit opens on a short **Preview** page (game name, taxi artwork,
-  what's inside, landmarks) with **Play now**, **Free drive** and **Skip to
-  menu**; after that the game opens directly on the menu. The menu's **Preview**
-  button reopens it. No login or account is involved.
+- A first visit opens on a cinematic **Preview** page — the game name over a
+  real in-engine render of the taxi on Kempegowda Road with Vidhana Soudha in
+  the background — with **Play now**, **Free drive** and **Skip to menu**.
+  After that the game opens directly on the menu; the menu's **Preview** button
+  reopens it. The app icon is cropped from the same render. No login or account
+  is involved.
 - Progress is stored locally per browser (`bts_u_<name>`, or `bts_guest`); no
   account or server is involved. A legacy `bts` save is migrated automatically.
 - The **Profile** page shows avatar, tier, rating, trips, wallet, odometer,
